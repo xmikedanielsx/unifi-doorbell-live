@@ -18,7 +18,16 @@
           "auto_open_targets": "Auto-open targets (comma or newline separated client IDs)",
           "ffmpeg_path": "ffmpeg path",
           "verify_ssl": "Verify UniFi SSL certificate",
-          "default_muted": "Start camera muted"
+          "default_muted": "Start camera muted",
+          "notify_enabled": "Enable built-in doorbell notification",
+          "notify_services": "Notify services (one HA notify service per line)",
+          "notify_title": "Notification title",
+          "notify_message": "Notification message",
+          "notify_icon": "Notification icon (Material Design Icon)",
+          "notify_tag": "Notification tag",
+          "notify_channel": "Notification channel (Android)",
+          "notify_icon_color": "Notification icon color (hex)",
+          "notify_color": "Notification background color (hex)"
         }
       }
     },
@@ -44,8 +53,24 @@
           "auto_open_targets": "Auto-open targets (comma or newline separated client IDs)",
           "ffmpeg_path": "ffmpeg path",
           "verify_ssl": "Verify UniFi SSL certificate",
-          "default_muted": "Start camera muted"
+          "default_muted": "Start camera muted",
+          "notify_enabled": "Enable built-in doorbell notification",
+          "notify_services": "Notify services (one HA notify service per line)",
+          "notify_title": "Notification title",
+          "notify_message": "Notification message",
+          "notify_icon": "Notification icon (Material Design Icon)",
+          "notify_tag": "Notification tag",
+          "notify_channel": "Notification channel (Android)",
+          "notify_icon_color": "Notification icon color (hex)",
+          "notify_color": "Notification background color (hex)"
         }
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "notifications": {
+        "name": "Doorbell notifications"
       }
     }
   },

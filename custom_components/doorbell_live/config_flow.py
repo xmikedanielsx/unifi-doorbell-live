@@ -18,6 +18,15 @@ from .const import (
     CONF_EXTERNAL_BASE_URL,
     CONF_FFMPEG_PATH,
     CONF_MODE,
+    CONF_NOTIFY_CHANNEL,
+    CONF_NOTIFY_COLOR,
+    CONF_NOTIFY_ENABLED,
+    CONF_NOTIFY_ICON,
+    CONF_NOTIFY_ICON_COLOR,
+    CONF_NOTIFY_MESSAGE,
+    CONF_NOTIFY_SERVICES,
+    CONF_NOTIFY_TAG,
+    CONF_NOTIFY_TITLE,
     CONF_TALKBACK_ENABLED,
     CONF_UNIFI_API_KEY,
     CONF_UNIFI_API_KEY_SECRET,
@@ -29,12 +38,21 @@ from .const import (
     DEFAULT_MUTED,
     DEFAULT_MODE,
     DEFAULT_NAME,
+    DEFAULT_NOTIFY_CHANNEL,
+    DEFAULT_NOTIFY_COLOR,
+    DEFAULT_NOTIFY_ENABLED,
+    DEFAULT_NOTIFY_ICON,
+    DEFAULT_NOTIFY_ICON_COLOR,
+    DEFAULT_NOTIFY_MESSAGE,
+    DEFAULT_NOTIFY_TAG,
+    DEFAULT_NOTIFY_TITLE,
     DEFAULT_TALKBACK_ENABLED,
     DEFAULT_VERIFY_SSL,
     DOMAIN,
     MODES,
     UNIFI_MODES,
     UNIFI_MODE_STANDALONE,
+    normalize_notify_services,
 )
 from .unifi_mode import normalize_unifi_mode
 
@@ -49,6 +67,10 @@ def _text_to_targets(value: str) -> list[str]:
     # The options form is multiline, so accept one ID per line or comma-separated.
     normalized = str(value or "").replace("\n", ",")
     return [item.strip() for item in normalized.split(",") if item.strip()]
+
+
+def _services_to_text(value: Any) -> str:
+    return "\n".join(normalize_notify_services(value))
 
 
 def _schema(defaults: dict[str, Any]) -> vol.Schema:
@@ -128,6 +150,42 @@ def _schema(defaults: dict[str, Any]) -> vol.Schema:
                 CONF_DEFAULT_MUTED,
                 default=defaults.get(CONF_DEFAULT_MUTED, DEFAULT_MUTED),
             ): bool,
+            vol.Optional(
+                CONF_NOTIFY_ENABLED,
+                default=defaults.get(CONF_NOTIFY_ENABLED, DEFAULT_NOTIFY_ENABLED),
+            ): bool,
+            vol.Optional(
+                CONF_NOTIFY_SERVICES,
+                default=_services_to_text(defaults.get(CONF_NOTIFY_SERVICES, [])),
+            ): selector.TextSelector(selector.TextSelectorConfig(multiline=True)),
+            vol.Optional(
+                CONF_NOTIFY_TITLE,
+                default=defaults.get(CONF_NOTIFY_TITLE, DEFAULT_NOTIFY_TITLE),
+            ): str,
+            vol.Optional(
+                CONF_NOTIFY_MESSAGE,
+                default=defaults.get(CONF_NOTIFY_MESSAGE, DEFAULT_NOTIFY_MESSAGE),
+            ): str,
+            vol.Optional(
+                CONF_NOTIFY_ICON,
+                default=defaults.get(CONF_NOTIFY_ICON, DEFAULT_NOTIFY_ICON),
+            ): str,
+            vol.Optional(
+                CONF_NOTIFY_TAG,
+                default=defaults.get(CONF_NOTIFY_TAG, DEFAULT_NOTIFY_TAG),
+            ): str,
+            vol.Optional(
+                CONF_NOTIFY_CHANNEL,
+                default=defaults.get(CONF_NOTIFY_CHANNEL, DEFAULT_NOTIFY_CHANNEL),
+            ): str,
+            vol.Optional(
+                CONF_NOTIFY_ICON_COLOR,
+                default=defaults.get(CONF_NOTIFY_ICON_COLOR, DEFAULT_NOTIFY_ICON_COLOR),
+            ): str,
+            vol.Optional(
+                CONF_NOTIFY_COLOR,
+                default=defaults.get(CONF_NOTIFY_COLOR, DEFAULT_NOTIFY_COLOR),
+            ): str,
         }
     )
 
@@ -143,6 +201,10 @@ def _clean_user_input(data: dict[str, Any]) -> dict[str, Any]:
 
     if CONF_AUTO_OPEN_TARGETS in cleaned:
         cleaned[CONF_AUTO_OPEN_TARGETS] = _text_to_targets(cleaned[CONF_AUTO_OPEN_TARGETS])
+    if CONF_NOTIFY_SERVICES in cleaned:
+        cleaned[CONF_NOTIFY_SERVICES] = normalize_notify_services(
+            cleaned[CONF_NOTIFY_SERVICES]
+        )
     cleaned[CONF_UNIFI_MODE] = normalize_unifi_mode(
         cleaned.get(CONF_UNIFI_MODE), cleaned
     )

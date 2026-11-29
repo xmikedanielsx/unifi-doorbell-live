@@ -224,25 +224,28 @@ Only listed devices auto-open. A notification tap still opens the dashboard on t
 
 ---
 
-## Step 6 — Add the notification link
+## Step 6 — Turn on built-in notifications
 
-In your doorbell automation, send a notification with a relative URL:
+The doorbell action sends the notification itself. The `targets` field in that action is **only** for auto-open and never controls notifications.
 
-```yaml
-action: notify.mobile_app_your_phone
-data:
-  title: Someone is at the door
-  message: Tap to open the live doorbell feed
-  data:
-    url: /doorbell-main?doorbell=1
-    clickAction: /doorbell-main?doorbell=1
-```
+1. Go to **Settings → Devices & services → Doorbell Live → Configure**.
+2. Fill in the notification section:
+   - **Enable built-in doorbell notification**: leave this off until you have chosen a service.
+   - **Notify services**: enter your Home Assistant notify service(s), one per line, for example `mobile_app_your_phone`. `notify.mobile_app_your_phone` also works.
+   - **Notification title**: defaults to `Someone is at the door`. Change it if you want.
+   - **Notification message**: defaults to `Tap to open the live doorbell feed`. Change it if you want.
+   - **Notification icon**: defaults to `mdi:doorbell-video` so the alert is recognizable as a doorbell.
+   - **Notification tag**: defaults to `doorbell_live`. Repeat presses replace the previous alert on most phones.
+   - **Notification channel**: defaults to `Doorbell`. On Android you can change its sound and importance in the phone's notification settings after the first alert.
+   - **Icon color / background color**: optional. Defaults are a white icon on Home Assistant blue.
+3. Save. The integration reloads.
+4. Go to **Settings → Entities**, search for **Doorbell notifications**, and turn the switch on. You can also add that switch to a dashboard and toggle it there.
 
-Replace `notify.mobile_app_your_phone` with your own notification service.
+The deep link is added automatically: `/doorbell-main?doorbell=1`. Use the same dashboard path from Step 3. Do not add a token or API key to the link.
 
-Use a relative URL so the Companion App opens the dashboard inside the app. A full `https://...` URL may open an external browser instead.
+The icon uses the Companion App's notification icon field. On iOS, keep the title filled in and use a recent Companion App for the custom doorbell icon to appear.
 
-Do not add a token or API key to this URL.
+To control who gets which notifications, choose different HA notify services and use your Companion App's notification channel settings. Turning the switch off stops the built-in notification but does not change auto-open.
 
 ---
 
@@ -253,8 +256,8 @@ Do not add a token or API key to this URL.
 3. The speaker button has a thin ring that fills green with doorbell audio.
 4. Tap the mic button to start talkback. The browser asks for microphone permission, and the mic ring follows your voice.
 5. Move the mouse or tap the video to show the fading controls.
-6. Send yourself the notification from Step 6 and tap it. The dashboard should open the modal.
-7. Ring the doorbell. Only allowlisted devices should auto-open.
+6. In **Developer Tools → Actions**, call `doorbell_live.unifi_protect_doorbell` with no targets. The configured notification should arrive; tap it and the modal should open.
+7. Turn the **Doorbell notifications** switch off, call the action again, and confirm that only allowlisted dashboards still auto-open without a notification.
 
 ---
 
@@ -281,6 +284,14 @@ Do not add a token or API key to this URL.
 - Simple mode requires the HA UniFi Protect integration to be loaded.
 - Standalone mode requires the correct console URL, camera ID, and API key.
 - PyAV is used from Home Assistant's `stream` integration. You do not need to install `ffmpeg` manually.
+
+**Notification does not arrive**
+
+- Confirm the **Doorbell notifications** switch is on.
+- Confirm the notify service name is correct. Check **Developer Tools → Actions** and search for `notify.`.
+- Confirm notifications are enabled for Home Assistant in your phone's settings.
+- On Android, check the `Doorbell` notification channel after the first alert.
+- Check Home Assistant logs for `Notify service ... is not available`.
 
 **Auto-open does not happen**
 

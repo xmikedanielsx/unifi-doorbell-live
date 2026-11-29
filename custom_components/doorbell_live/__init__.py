@@ -21,6 +21,8 @@ from .yaml_config import load_standalone_config
 
 _LOGGER = logging.getLogger(__name__)
 
+PLATFORMS = ["switch"]
+
 # Allow a minimal `doorbell_live:` marker in configuration.yaml. Home
 # Assistant only calls async_setup() for a custom integration when the domain
 # appears in YAML or a config entry already exists. The marker lets a fresh
@@ -67,7 +69,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             return
 
         for manager in managers:
-            manager.fire_unifi_doorbell(targets=targets, source=source)
+            await manager.async_fire_unifi_doorbell(targets=targets, source=source)
 
     if not hass.services.has_service(DOMAIN, SERVICE_UNIFI_DOORBELL):
         hass.services.async_register(
@@ -113,6 +115,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await manager.async_load()
     hass.data[DOMAIN][entry.entry_id] = {DATA_MANAGER: manager}
 
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
     _LOGGER.debug("Doorbell Live setup complete for %s", entry.title)
     return True
@@ -120,6 +123,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
+    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if not unload_ok:
+        return False
     data = hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
     if isinstance(data, dict) and DATA_MANAGER in data:
         await data[DATA_MANAGER].async_unload()

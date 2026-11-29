@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import binascii
 from datetime import UTC, datetime
+import logging
 from pathlib import Path
 import secrets
 from typing import Any
@@ -22,6 +23,15 @@ from .const import (
     CONF_EXTERNAL_BASE_URL,
     CONF_FFMPEG_PATH,
     CONF_MODE,
+    CONF_NOTIFY_CHANNEL,
+    CONF_NOTIFY_COLOR,
+    CONF_NOTIFY_ENABLED,
+    CONF_NOTIFY_ICON,
+    CONF_NOTIFY_ICON_COLOR,
+    CONF_NOTIFY_MESSAGE,
+    CONF_NOTIFY_SERVICES,
+    CONF_NOTIFY_TAG,
+    CONF_NOTIFY_TITLE,
     CONF_TALKBACK_ENABLED,
     CONF_UNIFI_API_KEY,
     CONF_UNIFI_API_KEY_SECRET,
@@ -33,6 +43,14 @@ from .const import (
     DEFAULT_DASHBOARD_PATH,
     DEFAULT_MUTED,
     DEFAULT_MODE,
+    DEFAULT_NOTIFY_CHANNEL,
+    DEFAULT_NOTIFY_COLOR,
+    DEFAULT_NOTIFY_ENABLED,
+    DEFAULT_NOTIFY_ICON,
+    DEFAULT_NOTIFY_ICON_COLOR,
+    DEFAULT_NOTIFY_MESSAGE,
+    DEFAULT_NOTIFY_TAG,
+    DEFAULT_NOTIFY_TITLE,
     DEFAULT_TALKBACK_ENABLED,
     DEFAULT_VERIFY_SSL,
     EVENT_UNIFI_DOORBELL,
@@ -40,6 +58,7 @@ from .const import (
     SECRET_PREFIX,
     UNIFI_MODE_SIMPLE,
     UNIFI_MODE_STANDALONE,
+    normalize_notify_services,
 )
 from .talkback import TalkbackSession
 from .unifi import (
@@ -48,6 +67,8 @@ from .unifi import (
     async_create_talkback_session_from_integration,
 )
 from .unifi_mode import normalize_unifi_mode
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class DoorbellLiveError(Exception):
@@ -123,6 +144,44 @@ class DoorbellLiveManager:
     def talkback_enabled(self) -> bool:
         return bool(self.config.get(CONF_TALKBACK_ENABLED, DEFAULT_TALKBACK_ENABLED))
 
+    @property
+    def notify_enabled(self) -> bool:
+        return bool(self.config.get(CONF_NOTIFY_ENABLED, DEFAULT_NOTIFY_ENABLED))
+
+    @property
+    def notify_services(self) -> list[str]:
+        return normalize_notify_services(self.config.get(CONF_NOTIFY_SERVICES, []))
+
+    @property
+    def notify_title(self) -> str:
+        return str(self.config.get(CONF_NOTIFY_TITLE) or DEFAULT_NOTIFY_TITLE)
+
+    @property
+    def notify_message(self) -> str:
+        return str(self.config.get(CONF_NOTIFY_MESSAGE) or DEFAULT_NOTIFY_MESSAGE)
+
+    @property
+    def notify_icon(self) -> str:
+        return str(self.config.get(CONF_NOTIFY_ICON) or DEFAULT_NOTIFY_ICON)
+
+    @property
+    def notify_tag(self) -> str:
+        return str(self.config.get(CONF_NOTIFY_TAG) or DEFAULT_NOTIFY_TAG)
+
+    @property
+    def notify_channel(self) -> str:
+        return str(self.config.get(CONF_NOTIFY_CHANNEL) or DEFAULT_NOTIFY_CHANNEL)
+
+    @property
+    def notify_icon_color(self) -> str:
+        return str(
+            self.config.get(CONF_NOTIFY_ICON_COLOR) or DEFAULT_NOTIFY_ICON_COLOR
+        )
+
+    @property
+    def notify_color(self) -> str:
+        return str(self.config.get(CONF_NOTIFY_COLOR) or DEFAULT_NOTIFY_COLOR)
+
     def public_config(self) -> dict[str, Any]:
         """Return non-sensitive config safe to send to the browser card."""
         return {
@@ -156,13 +215,74 @@ class DoorbellLiveManager:
     def list_clients(self) -> list[dict[str, Any]]:
         return sorted(self.clients.values(), key=lambda item: str(item.get("name", "")))
 
-    def fire_unifi_doorbell(
+    def _notification_url(self) -> str:
+        path = self.dashboard_path
+        if not path.startswith("/"):
+            path = f"/{path}"
+        return f"{path}?doorbell=1"
+
+    def _notification_payload(self) -> dict[str, Any]:
+        """Build a generic HA notify payload with Companion App extras."""
+        url = self._notification_url()
+        data: dict[str, Any] = {
+            "url": url,
+            "clickAction": url,
+            "actions": [{"action": "URI", "title": "Open Doorbell", "uri": url}],
+            "notification_icon": self.notify_icon,
+            "tag": self.notify_tag,
+        }
+        if self.notify_channel:
+            data["channel"] = self.notify_channel
+        if self.notify_icon_color:
+            data["notification_icon_color"] = self.notify_icon_color
+        if self.notify_color:
+            data["color"] = self.notify_color
+        return {
+            "title": self.notify_title,
+            "message": self.notify_message,
+            "data": data,
+        }
+
+    async def async_send_notification(self) -> None:
+        """Send the built-in notification through user-selected HA notify services."""
+        if not self.notify_enabled:
+            return
+        services = self.notify_services
+        if not services:
+            _LOGGER.debug(
+                "Doorbell notification is enabled but no notify service is configured"
+            )
+            return
+
+        payload = self._notification_payload()
+        for service in services:
+            domain, _, name = service.partition(".")
+            if not self.hass.services.has_service(domain, name):
+                _LOGGER.warning(
+                    "Notify service %s is not available; check Doorbell Live notification options",
+                    service,
+                )
+                continue
+            try:
+                await self.hass.services.async_call(
+                    domain, name, payload, blocking=True
+                )
+            except Exception as err:  # pragma: no cover - depends on notify platform
+                _LOGGER.warning(
+                    "Failed to send doorbell notification via %s: %s", service, err
+                )
+
+    async def async_fire_unifi_doorbell(
         self,
         *,
         targets: list[str] | None = None,
         source: str = "unifi_protect_doorbell",
     ) -> dict[str, Any]:
-        """Fire the UniFi Protect doorbell event consumed by the custom card."""
+        """Fire the doorbell event and send the configured notification.
+
+        ``targets`` only controls auto-open. Notifications use the notify services
+        configured in the integration options.
+        """
         event_targets = self.auto_open_targets if targets is None else targets
         event_data = {
             "entry_id": self.entry.entry_id,
@@ -173,6 +293,7 @@ class DoorbellLiveManager:
             "source": source,
         }
         self.hass.bus.async_fire(EVENT_UNIFI_DOORBELL, event_data)
+        await self.async_send_notification()
         return event_data
 
     def _api_key(self) -> str:

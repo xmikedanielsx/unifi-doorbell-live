@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.6
+
+- Added built-in Home Assistant notifications sent by `doorbell_live.unifi_protect_doorbell`.
+- Notification services, title, message, icon, tag, and channel are configured in the integration options or YAML.
+- Added a **Doorbell notifications** switch entity to turn the built-in notification on or off from the HA UI.
+- Default notification text and a doorbell icon are provided and can be changed.
+- Notification targets are configured separately; the action's `targets` field still only controls auto-open.
+
 ## 1.1.5
 
 - Added a simple step-by-step HACS install guide covering both repositories and both Simple and Standalone modes.

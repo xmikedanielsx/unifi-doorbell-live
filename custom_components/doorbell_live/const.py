@@ -1,9 +1,13 @@
 """Constants for Doorbell Live."""
 
+from __future__ import annotations
+
+from typing import Any
+
 DOMAIN = "doorbell_live"
 TITLE = "UniFi Protect Doorbell Live"
 
-VERSION = "1.1.5"
+VERSION = "1.1.6"
 
 EVENT_UNIFI_DOORBELL = "doorbell_live_unifi_doorbell"
 EVENT_TALK_STATE = "doorbell_live_talk_state"
@@ -25,6 +29,17 @@ CONF_AUTO_OPEN_TARGETS = "auto_open_targets"
 CONF_FFMPEG_PATH = "ffmpeg_path"
 CONF_VERIFY_SSL = "verify_ssl"
 CONF_DEFAULT_MUTED = "default_muted"
+
+# Notifications are configured separately from auto-open targets.
+CONF_NOTIFY_ENABLED = "notify_enabled"
+CONF_NOTIFY_SERVICES = "notify_services"
+CONF_NOTIFY_TITLE = "notify_title"
+CONF_NOTIFY_MESSAGE = "notify_message"
+CONF_NOTIFY_ICON = "notify_icon"
+CONF_NOTIFY_TAG = "notify_tag"
+CONF_NOTIFY_CHANNEL = "notify_channel"
+CONF_NOTIFY_ICON_COLOR = "notify_icon_color"
+CONF_NOTIFY_COLOR = "notify_color"
 
 MODE_LOCAL = "local"
 MODE_PROXIED = "proxied"
@@ -48,6 +63,15 @@ DEFAULT_TALKBACK_ENABLED = True
 DEFAULT_VERIFY_SSL = True
 DEFAULT_MUTED = True
 
+DEFAULT_NOTIFY_ENABLED = False
+DEFAULT_NOTIFY_TITLE = "Someone is at the door"
+DEFAULT_NOTIFY_MESSAGE = "Tap to open the live doorbell feed"
+DEFAULT_NOTIFY_ICON = "mdi:doorbell-video"
+DEFAULT_NOTIFY_TAG = "doorbell_live"
+DEFAULT_NOTIFY_CHANNEL = "Doorbell"
+DEFAULT_NOTIFY_ICON_COLOR = "#FFFFFF"
+DEFAULT_NOTIFY_COLOR = "#03A9F4"
+
 DATA_MANAGER = "manager"
 DATA_CLIENTS = "clients"
 DATA_UNSUBSCRIBERS = "unsubscribers"
@@ -60,3 +84,30 @@ WS_TALK_CHUNK = "doorbell_live/talk_chunk"
 WS_TALK_STOP = "doorbell_live/talk_stop"
 
 SECRET_PREFIX = "!secret "
+
+
+def normalize_notify_service(value: Any) -> str:
+    """Normalize a notify target to a full HA service name."""
+    item = str(value or "").strip()
+    if not item:
+        return ""
+    if item.startswith("notify."):
+        return item
+    return f"notify.{item}"
+
+
+def normalize_notify_services(value: Any) -> list[str]:
+    """Normalize one or more notify services from text or a list."""
+    if isinstance(value, str):
+        items = [item.strip() for item in value.replace("\n", ",").split(",")]
+    elif isinstance(value, (list, tuple, set)):
+        items = [str(item).strip() for item in value]
+    else:
+        items = [str(value).strip()]
+
+    result: list[str] = []
+    for item in items:
+        service = normalize_notify_service(item)
+        if service and service not in result:
+            result.append(service)
+    return result

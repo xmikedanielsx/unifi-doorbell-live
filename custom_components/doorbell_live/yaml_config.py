@@ -18,6 +18,15 @@ from .const import (
     CONF_FFMPEG_PATH,
     CONF_MODE,
     CONF_NAME,
+    CONF_NOTIFY_CHANNEL,
+    CONF_NOTIFY_COLOR,
+    CONF_NOTIFY_ENABLED,
+    CONF_NOTIFY_ICON,
+    CONF_NOTIFY_ICON_COLOR,
+    CONF_NOTIFY_MESSAGE,
+    CONF_NOTIFY_SERVICES,
+    CONF_NOTIFY_TAG,
+    CONF_NOTIFY_TITLE,
     CONF_TALKBACK_ENABLED,
     CONF_UNIFI_API_KEY,
     CONF_UNIFI_API_KEY_SECRET,
@@ -29,10 +38,19 @@ from .const import (
     DEFAULT_MUTED,
     DEFAULT_MODE,
     DEFAULT_NAME,
+    DEFAULT_NOTIFY_CHANNEL,
+    DEFAULT_NOTIFY_COLOR,
+    DEFAULT_NOTIFY_ENABLED,
+    DEFAULT_NOTIFY_ICON,
+    DEFAULT_NOTIFY_ICON_COLOR,
+    DEFAULT_NOTIFY_MESSAGE,
+    DEFAULT_NOTIFY_TAG,
+    DEFAULT_NOTIFY_TITLE,
     DEFAULT_TALKBACK_ENABLED,
     DEFAULT_VERIFY_SSL,
     MODES,
     UNIFI_MODES,
+    normalize_notify_services,
 )
 from .unifi_mode import normalize_unifi_mode
 
@@ -67,6 +85,15 @@ CONFIG_SCHEMA = vol.Schema(
         vol.Optional(CONF_FFMPEG_PATH): str,
         vol.Optional(CONF_VERIFY_SSL, default=DEFAULT_VERIFY_SSL): bool,
         vol.Optional(CONF_DEFAULT_MUTED, default=DEFAULT_MUTED): bool,
+        vol.Optional(CONF_NOTIFY_ENABLED, default=DEFAULT_NOTIFY_ENABLED): bool,
+        vol.Optional(CONF_NOTIFY_SERVICES, default=[]): _as_list,
+        vol.Optional(CONF_NOTIFY_TITLE, default=DEFAULT_NOTIFY_TITLE): str,
+        vol.Optional(CONF_NOTIFY_MESSAGE, default=DEFAULT_NOTIFY_MESSAGE): str,
+        vol.Optional(CONF_NOTIFY_ICON, default=DEFAULT_NOTIFY_ICON): str,
+        vol.Optional(CONF_NOTIFY_TAG, default=DEFAULT_NOTIFY_TAG): str,
+        vol.Optional(CONF_NOTIFY_CHANNEL, default=DEFAULT_NOTIFY_CHANNEL): str,
+        vol.Optional(CONF_NOTIFY_ICON_COLOR, default=DEFAULT_NOTIFY_ICON_COLOR): str,
+        vol.Optional(CONF_NOTIFY_COLOR, default=DEFAULT_NOTIFY_COLOR): str,
     },
     extra=vol.ALLOW_EXTRA,
 )
@@ -115,5 +142,8 @@ def load_standalone_config(hass: HomeAssistant) -> dict[str, Any]:
     result = dict(CONFIG_SCHEMA(raw_config))
     result[CONF_UNIFI_MODE] = normalize_unifi_mode(
         result.get(CONF_UNIFI_MODE), result
+    )
+    result[CONF_NOTIFY_SERVICES] = normalize_notify_services(
+        result.get(CONF_NOTIFY_SERVICES)
     )
     return result

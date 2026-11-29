@@ -8,6 +8,7 @@ A Home Assistant custom integration and Lovelace card for a HA-hosted doorbell d
 - audio and mic meters,
 - doorbell modal at roughly `92vw x 86vh`,
 - notification deep links such as `/doorbell-main?doorbell=1`,
+- built-in HA notifications with editable title/message, a doorbell icon, and a switch entity,
 - explicit auto-open target allowlist,
 - **simple mode** that reuses the existing Home Assistant UniFi Protect integration,
 - standalone mode with explicit console URL, camera ID, and API key,
@@ -22,8 +23,9 @@ No public stream URL is created. No token is placed in the dashboard URL. Everyt
 ```text
 UniFi Protect doorbell press
   -> Home Assistant automation
-  -> snapshot / notification / announcement
+  -> snapshot / announcement
   -> doorbell_live.unifi_protect_doorbell
+  -> built-in notify.* notification (tap opens dashboard)
   -> authenticated HA event
   -> approved dashboard client opens modal
 
@@ -90,6 +92,16 @@ auto_open_targets:
   - entry-tablet
 
 default_muted: true
+
+# Built-in notifications use HA notify services, not auto-open targets.
+notify_enabled: false
+notify_services:
+  - mobile_app_your_phone
+notify_title: Someone is at the door
+notify_message: Tap to open the live doorbell feed
+notify_icon: mdi:doorbell-video
+notify_tag: doorbell_live
+notify_channel: Doorbell
 ```
 
 Standalone mode example:
@@ -114,26 +126,23 @@ action: doorbell_live.list_clients
 
 `list_clients` is admin-only. Put the desired IDs in `auto_open_targets`.
 
-When `doorbell_live.unifi_protect_doorbell` fires, only those clients open automatically. A notification tap still opens the dashboard on the device that tapped it because the URL contains `?doorbell=1`.
+When `doorbell_live.unifi_protect_doorbell` fires, only those clients open automatically. The action's `targets` field is for auto-open only; it never changes who receives a notification. A notification tap still opens the dashboard on the device that tapped it because the URL contains `?doorbell=1`.
 
-## Notification example
+## Built-in notifications
 
-Use a relative URL so the Companion App opens the dashboard inside the app:
+Configure the notify service(s), title, message, and icon in the integration options. The default icon is `mdi:doorbell-video`, the default tag is `doorbell_live`, and the default Android channel is `Doorbell`, which users can control in their phone settings.
+
+Turn notifications on or off with the **Doorbell notifications** switch entity. Turning it off leaves auto-open enabled.
+
+The notification is sent by calling:
 
 ```yaml
-data:
-  title: Someone is at the door
-  message: Tap to open the live doorbell feed
-  data:
-    url: /doorbell-main?doorbell=1
-    clickAction: /doorbell-main?doorbell=1
-    actions:
-      - action: URI
-        title: Open Doorbell
-        uri: /doorbell-main?doorbell=1
+action: doorbell_live.unifi_protect_doorbell
 ```
 
-A full `https://...` URL may open an external browser instead of the Companion App.
+Do not add a separate `notify.*` action for the built-in notification. If you want different recipients for different events, leave the built-in switch off and use normal HA notify actions in your own automations.
+
+The notification uses a relative URL so the Companion App opens the dashboard inside the app. A full `https://...` URL may open an external browser instead of the Companion App. No token or API key is included in the link.
 
 ## Talkback
 

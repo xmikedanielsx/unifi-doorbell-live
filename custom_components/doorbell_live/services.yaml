@@ -1,10 +1,10 @@
 unifi_protect_doorbell:
   name: UniFi Protect Doorbell
-  description: Fire the UniFi Protect doorbell press event so approved dashboards open automatically.
+  description: Fire the doorbell press event. Approved dashboards auto-open and the configured built-in notification is sent. Targets here only affect auto-open, never notifications.
   fields:
     targets:
       name: Auto-open targets
-      description: Optional list of registered client IDs. Omit to use the configured auto-open targets.
+      description: Optional list of registered client IDs for auto-open only. Omit to use the configured auto-open targets.
       required: false
       example: "[kitchen-tablet, office-browser]"
       selector:

@@ -35,3 +35,14 @@ auto_open_targets:
 ffmpeg_path: ""
 
 default_muted: true
+
+# Built-in notification. These are HA notify services, not auto-open targets.
+# Turn on with the "Doorbell notifications" switch in Home Assistant.
+notify_enabled: false
+notify_services:
+  - mobile_app_your_phone
+notify_title: Someone is at the door
+notify_message: Tap to open the live doorbell feed
+notify_icon: mdi:doorbell-video
+notify_tag: doorbell_live
+notify_channel: Doorbell
