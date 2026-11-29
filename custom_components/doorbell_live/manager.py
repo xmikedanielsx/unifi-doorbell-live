@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+from datetime import UTC, datetime
 from pathlib import Path
 import secrets
 from typing import Any
@@ -149,7 +150,7 @@ class DoorbellLiveManager:
             "client_id": client_id,
             "name": str(name or client_id).strip(),
             "user_id": user_id,
-            "last_seen": self.hass.config.time_zone,
+            "last_seen": datetime.now(UTC).isoformat(),
         }
         self.clients[client_id] = client
         self._store.async_delay_save(lambda: self.clients, 30)
