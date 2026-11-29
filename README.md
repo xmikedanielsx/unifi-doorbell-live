@@ -140,7 +140,7 @@ target_id: 0123456789abcdef0123456789abcdef
 
 Open the dashboard once on that device so the card registers. `doorbell_live.list_clients` is optional and admin-only; it lets you confirm registration.
 
-When `doorbell_live.unifi_protect_doorbell` fires, only those clients open automatically. The action's `targets` field is for auto-open only; it never changes who receives a notification. A notification tap still opens the dashboard on the device that tapped it because the URL contains `?doorbell=1`.
+When `doorbell_live_unifi_doorbell` fires, only those clients open automatically. The action's `targets` field is for auto-open only; it never changes who receives a notification. A notification tap still opens the dashboard on the device that tapped it because the URL contains `?doorbell=1`.
 
 Set `auto_open_return_seconds` (or **Auto-open return delay** in the UI) to close an untouched auto-opened modal and return to the previous page. The default is 30 seconds; `0` disables the automatic timeout. Any tap, key press, or scroll cancels the timer, and closing the auto-opened modal still returns to the previous page. A single card can override the hub value with `auto_open_return_seconds` in its card YAML or editor.
 

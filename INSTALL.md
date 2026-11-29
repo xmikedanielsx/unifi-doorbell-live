@@ -252,7 +252,7 @@ When an allowlisted device auto-opens and nobody touches the screen before the d
 
 A card can only auto-open from an event when its dashboard is loaded. Create one hidden helper dashboard named **UniFi Doorbells** with URL path `/unifi-doorbells` and `show_in_sidebar: false`, and put one card there for each doorbell. This is the only dashboard auto targets require; adding cards to personal dashboards is optional.
 
-If a tablet normally sits on a different dashboard, install Browser Mod and register that browser once. In current Browser Mod versions the **Register** switch in `/browser-mod` is admin-only. If the tablet signs in with a non-admin user, open the Browser Mod integration settings as an admin, turn on **Auto-register**, reload the tablet's browser once, then turn Auto-register off again. Alternatively, temporarily sign in as admin on the tablet, enable **Register**, and sign back in with the normal user. Use a Browser Mod automation on `doorbell_live.unifi_protect_doorbell` to navigate the registered browser to `/unifi-doorbells/live?doorbell=1&auto_return=1`. The card README has the full automation YAML. The no-interaction timeout returns the browser to the dashboard it came from, so the tablet does not have to stay on the doorbell page.
+If a tablet normally sits on a different dashboard, install Browser Mod and register that browser once. In current Browser Mod versions the **Register** switch in `/browser-mod` is admin-only. If the tablet signs in with a non-admin user, open the Browser Mod integration settings as an admin, turn on **Auto-register**, reload the tablet's browser once, then turn Auto-register off again. Alternatively, temporarily sign in as admin on the tablet, enable **Register**, and sign back in with the normal user. Use a Browser Mod automation on `doorbell_live_unifi_doorbell` to navigate the registered browser to `/unifi-doorbells/live?doorbell=1&auto_return=1`. The card README has the full automation YAML. The no-interaction timeout returns the browser to the dashboard it came from, so the tablet does not have to stay on the doorbell page.
 
 Home Assistant only lets admin users subscribe to custom events. A non-admin tablet cannot auto-open directly from a card sitting on its current dashboard, but this Browser Mod URL push still works because the URL arguments open the matching card's modal without an event subscription.
 
@@ -270,7 +270,7 @@ Each doorbell hub has two independent sound settings. Open **Settings → Device
 3. Set **Target sound volume**.
 4. Save.
 
-When the doorbell event matches an allowlisted browser, that card opens and plays the uploaded MP3. Browsers may require one prior tap or click on the dashboard before they allow unmuted audio. This is a browser rule, not a Doorbell Live setting.
+When the doorbell event matches an allowlisted browser, that card opens and plays the uploaded MP3. For a Browser Mod push to a hidden dashboard, the automation URL carries `event_id`, `target_sound_url`, and `target_sound_volume` so the sound also plays after the new page loads. Browsers may require one prior tap or click on the dashboard before they allow unmuted audio; the card retries on the first interaction. This is a browser rule, not a Doorbell Live setting.
 
 ### Speaker alerts
 

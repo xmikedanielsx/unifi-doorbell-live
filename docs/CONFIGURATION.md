@@ -109,7 +109,7 @@ response_variable: doorbell_clients
 
 Behavior:
 
-- `doorbell_live.unifi_protect_doorbell` opens the modal only on listed clients.
+- The `doorbell_live_unifi_doorbell` event opens the modal only on listed clients.
 - If nobody interacts before `auto_open_return_seconds`, the modal closes and the browser returns to the page it was on before the doorbell event. The default is 30 seconds; `0` disables the automatic timeout.
 - Any tap, key press, or scroll cancels the timer, but closing an auto-opened modal still returns to the previous page. Notification taps are not timed.
 - A card can override this value with `auto_open_return_seconds` in card YAML or the card editor.

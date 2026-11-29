@@ -71,7 +71,7 @@ The `doorbell=1` flag opens the doorbell modal on the device that tapped the not
 
 ## Per-device auto-open
 
-Set `auto_open_targets` in the integration config. Only those clients open when `doorbell_live.unifi_protect_doorbell` fires.
+Set `auto_open_targets` in the integration config. Only those clients open when `doorbell_live_unifi_doorbell` fires.
 
 The integration also applies `auto_open_return_seconds` to those auto-opens. If nobody touches the screen before that delay, the card closes the modal and returns to the previous page. The default is 30 seconds, and `0` disables the timer. Notification taps are not timed.
 
