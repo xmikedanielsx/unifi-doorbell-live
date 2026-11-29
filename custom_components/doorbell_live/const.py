@@ -3,7 +3,7 @@
 DOMAIN = "doorbell_live"
 TITLE = "UniFi Protect Doorbell Live"
 
-VERSION = "1.1.4"
+VERSION = "1.1.5"
 
 EVENT_UNIFI_DOORBELL = "doorbell_live_unifi_doorbell"
 EVENT_TALK_STATE = "doorbell_live_talk_state"
@@ -25,7 +25,6 @@ CONF_AUTO_OPEN_TARGETS = "auto_open_targets"
 CONF_FFMPEG_PATH = "ffmpeg_path"
 CONF_VERIFY_SSL = "verify_ssl"
 CONF_DEFAULT_MUTED = "default_muted"
-CONF_SHOW_METERS = "show_meters"
 
 MODE_LOCAL = "local"
 MODE_PROXIED = "proxied"
@@ -44,11 +43,10 @@ UNIFI_MODE_ALIASES = {
 DEFAULT_MODE = MODE_AUTO
 DEFAULT_UNIFI_MODE = UNIFI_MODE_SIMPLE
 DEFAULT_NAME = TITLE
-DEFAULT_DASHBOARD_PATH = "/dashboard-doorbell"
+DEFAULT_DASHBOARD_PATH = "/doorbell-main"
 DEFAULT_TALKBACK_ENABLED = True
 DEFAULT_VERIFY_SSL = True
 DEFAULT_MUTED = True
-DEFAULT_SHOW_METERS = True
 
 DATA_MANAGER = "manager"
 DATA_CLIENTS = "clients"

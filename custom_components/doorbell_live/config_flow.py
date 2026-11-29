@@ -18,7 +18,6 @@ from .const import (
     CONF_EXTERNAL_BASE_URL,
     CONF_FFMPEG_PATH,
     CONF_MODE,
-    CONF_SHOW_METERS,
     CONF_TALKBACK_ENABLED,
     CONF_UNIFI_API_KEY,
     CONF_UNIFI_API_KEY_SECRET,
@@ -30,7 +29,6 @@ from .const import (
     DEFAULT_MUTED,
     DEFAULT_MODE,
     DEFAULT_NAME,
-    DEFAULT_SHOW_METERS,
     DEFAULT_TALKBACK_ENABLED,
     DEFAULT_VERIFY_SSL,
     DOMAIN,
@@ -48,7 +46,9 @@ def _targets_to_text(value: Any) -> str:
 
 
 def _text_to_targets(value: str) -> list[str]:
-    return [item.strip() for item in str(value or "").split(",") if item.strip()]
+    # The options form is multiline, so accept one ID per line or comma-separated.
+    normalized = str(value or "").replace("\n", ",")
+    return [item.strip() for item in normalized.split(",") if item.strip()]
 
 
 def _schema(defaults: dict[str, Any]) -> vol.Schema:
@@ -127,10 +127,6 @@ def _schema(defaults: dict[str, Any]) -> vol.Schema:
             vol.Optional(
                 CONF_DEFAULT_MUTED,
                 default=defaults.get(CONF_DEFAULT_MUTED, DEFAULT_MUTED),
-            ): bool,
-            vol.Optional(
-                CONF_SHOW_METERS,
-                default=defaults.get(CONF_SHOW_METERS, DEFAULT_SHOW_METERS),
             ): bool,
         }
     )

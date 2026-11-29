@@ -6,14 +6,16 @@ A Home Assistant custom integration and Lovelace card for a HA-hosted doorbell d
 - browser audio from the HA camera stream when the camera stream carries audio,
 - hold-style talkback from the browser microphone through authenticated HA WebSocket to UniFi Protect,
 - audio and mic meters,
-- doorbell modal at roughly `80vw x 80vh`,
-- notification deep links such as `/dashboard-doorbell?doorbell=1`,
+- doorbell modal at roughly `92vw x 86vh`,
+- notification deep links such as `/doorbell-main?doorbell=1`,
 - explicit auto-open target allowlist,
 - **simple mode** that reuses the existing Home Assistant UniFi Protect integration,
 - standalone mode with explicit console URL, camera ID, and API key,
 - local, public proxied, and HA Cloud URL modes.
 
 No public stream URL is created. No token is placed in the dashboard URL. Everything runs through Home Assistant authentication.
+
+[Start with the step-by-step HACS install guide](INSTALL.md).
 
 ## Architecture
 
@@ -46,9 +48,9 @@ Browser mic
    ```
 
 7. Create `/config/doorbell_live.yaml` from [sample/doorbell_live.yaml](sample/doorbell_live.yaml), or configure the integration from **Settings -> Devices & services**.
-8. Add [dashboards/doorbell.yaml](dashboards/doorbell.yaml) as a dashboard with path `dashboard-doorbell`.
+8. Add [dashboards/doorbell.yaml](dashboards/doorbell.yaml) as a dashboard with path `doorbell-main`.
 
-See [docs/INSTALL.md](docs/INSTALL.md) for details.
+See the [step-by-step HACS install guide](INSTALL.md) for details.
 
 ## Modes
 
@@ -77,8 +79,8 @@ The integration reads `/config/doorbell_live.yaml` at startup and imports it as 
 ```yaml
 mode: auto
 unifi_mode: simple
-camera_entity: camera.front_door_high
-dashboard_path: /dashboard-doorbell
+camera_entity: camera.front_door
+dashboard_path: /doorbell-main
 external_base_url: https://ha.example.com
 
 talkback_enabled: true
@@ -88,7 +90,6 @@ auto_open_targets:
   - entry-tablet
 
 default_muted: true
-show_meters: true
 ```
 
 Standalone mode example:
@@ -124,12 +125,12 @@ data:
   title: Someone is at the door
   message: Tap to open the live doorbell feed
   data:
-    url: /dashboard-doorbell?doorbell=1
-    clickAction: /dashboard-doorbell?doorbell=1
+    url: /doorbell-main?doorbell=1
+    clickAction: /doorbell-main?doorbell=1
     actions:
       - action: URI
         title: Open Doorbell
-        uri: /dashboard-doorbell?doorbell=1
+        uri: /doorbell-main?doorbell=1
 ```
 
 A full `https://...` URL may open an external browser instead of the Companion App.

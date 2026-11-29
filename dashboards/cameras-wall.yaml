@@ -10,12 +10,11 @@ views:
     icon: mdi:view-grid
     cards:
       - type: custom:doorbell-live-card
-        camera_entity: camera.front_door_high
+        camera_entity: camera.front_door
         title: Front Door
         target_id: cameras-wall
         target_name: Cameras wall browser
         default_muted: true
-        show_meters: true
 
       # Uncomment after installing custom-cards/surveillance-card.
       # - type: custom:surveillance-card
@@ -26,6 +25,6 @@ views:
       #   show_capture_buttons: false
       #   focus_motion: true
       #   cameras:
-      #     - entity: camera.front_door_high
+      #     - entity: camera.front_door
       #     - entity: camera.driveway
       #     - entity: camera.garage

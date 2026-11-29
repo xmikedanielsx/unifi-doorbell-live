@@ -68,8 +68,8 @@ The console URL must be reachable from the HA host. In the UI config flow you ma
 mode: auto
 unifi_mode: simple
 name: Front Door
-camera_entity: camera.front_door_high
-dashboard_path: /dashboard-doorbell
+camera_entity: camera.front_door
+dashboard_path: /doorbell-main
 external_base_url: https://ha.example.com
 ```
 
@@ -104,10 +104,9 @@ Behavior:
 
 ```yaml
 default_muted: true
-show_meters: true
 ```
 
-The stream starts muted. The microphone is never enabled until the card asks for permission.
+The stream starts muted. The microphone is never enabled until the card asks for permission. The audio and mic level rings are always visible in the modal.
 
 ## Testing
 

@@ -18,7 +18,6 @@ from .const import (
     CONF_FFMPEG_PATH,
     CONF_MODE,
     CONF_NAME,
-    CONF_SHOW_METERS,
     CONF_TALKBACK_ENABLED,
     CONF_UNIFI_API_KEY,
     CONF_UNIFI_API_KEY_SECRET,
@@ -30,7 +29,6 @@ from .const import (
     DEFAULT_MUTED,
     DEFAULT_MODE,
     DEFAULT_NAME,
-    DEFAULT_SHOW_METERS,
     DEFAULT_TALKBACK_ENABLED,
     DEFAULT_VERIFY_SSL,
     MODES,
@@ -45,7 +43,8 @@ def _as_list(value: Any) -> list[str]:
     if value is None:
         return []
     if isinstance(value, str):
-        return [item.strip() for item in value.split(",") if item.strip()]
+        normalized = value.replace("\n", ",")
+        return [item.strip() for item in normalized.split(",") if item.strip()]
     if isinstance(value, (list, tuple, set)):
         return [str(item).strip() for item in value if str(item).strip()]
     return [str(value)]
@@ -68,7 +67,6 @@ CONFIG_SCHEMA = vol.Schema(
         vol.Optional(CONF_FFMPEG_PATH): str,
         vol.Optional(CONF_VERIFY_SSL, default=DEFAULT_VERIFY_SSL): bool,
         vol.Optional(CONF_DEFAULT_MUTED, default=DEFAULT_MUTED): bool,
-        vol.Optional(CONF_SHOW_METERS, default=DEFAULT_SHOW_METERS): bool,
     },
     extra=vol.ALLOW_EXTRA,
 )

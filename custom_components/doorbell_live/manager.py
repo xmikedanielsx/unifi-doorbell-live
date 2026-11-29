@@ -22,7 +22,6 @@ from .const import (
     CONF_EXTERNAL_BASE_URL,
     CONF_FFMPEG_PATH,
     CONF_MODE,
-    CONF_SHOW_METERS,
     CONF_TALKBACK_ENABLED,
     CONF_UNIFI_API_KEY,
     CONF_UNIFI_API_KEY_SECRET,
@@ -34,7 +33,6 @@ from .const import (
     DEFAULT_DASHBOARD_PATH,
     DEFAULT_MUTED,
     DEFAULT_MODE,
-    DEFAULT_SHOW_METERS,
     DEFAULT_TALKBACK_ENABLED,
     DEFAULT_VERIFY_SSL,
     EVENT_UNIFI_DOORBELL,
@@ -138,7 +136,6 @@ class DoorbellLiveManager:
             "talkback_enabled": self.talkback_enabled,
             "auto_open_targets": self.auto_open_targets,
             "default_muted": bool(self.config.get(CONF_DEFAULT_MUTED, DEFAULT_MUTED)),
-            "show_meters": bool(self.config.get(CONF_SHOW_METERS, DEFAULT_SHOW_METERS)),
         }
 
     def register_client(self, client_id: str, name: str, user_id: str | None) -> dict[str, Any]:

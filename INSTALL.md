@@ -1,0 +1,297 @@
+# Install Guide (HACS)
+
+This guide installs **both** parts:
+
+1. **Doorbell Live integration** — talks to Home Assistant and UniFi Protect.
+2. **Doorbell Live card** — the live video/audio dashboard card.
+
+Everything stays behind Home Assistant authentication. You do not publish a camera stream URL, and you do not put tokens in dashboard links.
+
+This guide uses the dashboard path `doorbell-main`. Use the same path in the integration config, the dashboard, and the notification links.
+
+---
+
+## Before you start
+
+You need:
+
+- Home Assistant with **HACS** installed.
+- An admin account in Home Assistant.
+- A UniFi Protect doorbell camera exposed to Home Assistant.
+- HTTPS for the browser that will use the microphone. Localhost is also allowed.
+
+For the recommended **Simple mode**, also install and configure the standard **UniFi Protect** integration in Home Assistant first. Doorbell Live will reuse its console connection and API key.
+
+For **Standalone mode**, you need your UniFi Protect console URL, camera ID, and API key. You provide those yourself; the HA UniFi Protect integration is not required.
+
+---
+
+## Step 1 — Add both repositories to HACS
+
+1. In Home Assistant, open **HACS**.
+2. Open the three-dot menu and choose **Custom repositories**.
+3. Add the integration:
+   - Repository: `xmikedanielsx/unifi-doorbell-live`
+   - Category: **Integration**
+4. Add the card:
+   - Repository: `xmikedanielsx/unifi-doorbell-live-card`
+   - Category: **Dashboard/Plugin** (some versions call this **Lovelace**)
+5. Install both repositories.
+6. Restart Home Assistant when prompted.
+7. Reload your browser after the restart.
+
+On newer versions, HACS may show **Settings → Marketplace** and **Add from link**. The same two repository URLs apply.
+
+---
+
+## Step 2 — Add the dashboard resource
+
+HACS usually adds this automatically. Check it first:
+
+1. Go to **Settings → Dashboards → Resources**.
+2. Look for `doorbell-live-card.js`.
+
+If it is missing, add it:
+
+1. Click **Add resource**.
+2. URL:
+
+   ```text
+   /hacsfiles/unifi-doorbell-live-card/doorbell-live-card.js
+   ```
+
+3. Resource type: **JavaScript module**.
+
+Some installs use this path instead:
+
+```text
+/local/community/unifi-doorbell-live-card/doorbell-live-card.js
+```
+
+Use whichever path exists on your system. Do not add both.
+
+---
+
+## Step 3 — Choose a setup method
+
+You can set up Doorbell Live in the UI or with a YAML file.
+
+- **UI setup** is easiest for Simple mode.
+- **YAML setup** is easiest for Standalone mode because secrets are simple to use.
+
+You only need to do one of these.
+
+---
+
+## Option A — Simple mode in the UI (recommended)
+
+Use this if you already have the Home Assistant UniFi Protect integration configured.
+
+1. Go to **Settings → Devices & services → Add integration**.
+2. Search for **Doorbell Live** and select it.
+3. Fill in the form:
+   - **Name**: `Front Door`
+   - **URL mode**: `auto` is fine for most installs
+   - **UniFi connection mode**: `simple`
+   - **Camera entity**: your doorbell camera entity, for example `camera.front_door`
+   - **Dashboard path**: `/doorbell-main`
+   - **External base URL**: your public Home Assistant URL, for example `https://ha.example.com`
+   - **Talkback enabled**: on
+   - **Auto-open targets**: leave blank for now
+   - **Default muted**: on
+4. Submit.
+
+Simple mode discovers the UniFi camera ID from the camera entity registry. You do not need to paste a console URL or API key into the card.
+
+---
+
+## Option B — YAML setup (Simple or Standalone)
+
+### 3.1 Add the YAML marker
+
+Add this line to `configuration.yaml`:
+
+```yaml
+doorbell_live:
+```
+
+This tells Home Assistant to load the integration at startup.
+
+### 3.2 Create the config file
+
+Create `/config/doorbell_live.yaml`.
+
+#### Simple mode example (recommended)
+
+```yaml
+name: Front Door
+mode: auto
+unifi_mode: simple
+camera_entity: camera.front_door
+dashboard_path: /doorbell-main
+external_base_url: https://ha.example.com
+talkback_enabled: true
+default_muted: true
+
+auto_open_targets:
+  - doorbell-browser
+```
+
+#### Standalone mode example
+
+Use this only if you are not using the HA UniFi Protect integration.
+
+```yaml
+name: Front Door
+mode: auto
+unifi_mode: standalone
+camera_entity: camera.front_door
+dashboard_path: /doorbell-main
+external_base_url: https://ha.example.com
+talkback_enabled: true
+default_muted: true
+
+unifi_console_url: !secret unifi_console_url
+unifi_camera_id: !secret unifi_camera_id
+unifi_api_key_secret: unifi_protect_api
+verify_ssl: false
+
+auto_open_targets:
+  - doorbell-browser
+```
+
+Then add these to `/config/secrets.yaml`:
+
+```yaml
+unifi_console_url: https://unifi.example.com
+unifi_camera_id: your-camera-id-here
+unifi_protect_api: your-api-key-here
+```
+
+Never put the API key directly in the dashboard or in a notification link.
+
+### 3.3 Restart Home Assistant
+
+Restart Home Assistant. The YAML file is imported as a config entry only when no entry exists yet.
+
+After the first import, edit the config entry in the UI. If you want YAML to be imported again, delete the config entry and restart.
+
+---
+
+## Step 4 — Create the dashboard
+
+1. Go to **Settings → Dashboards → Add dashboard**.
+2. Create a dashboard with URL path:
+
+   ```text
+   doorbell-main
+   ```
+
+3. Open the dashboard, enter edit mode, and add a card with this YAML:
+
+```yaml
+type: custom:doorbell-live-card
+camera_entity: camera.front_door
+title: Front Door
+target_id: doorbell-browser
+target_name: Main doorbell browser
+default_muted: true
+```
+
+Use the same `camera_entity` you used in the integration config.
+
+`target_id` is this browser's allowlist ID. Use a different ID on each tablet or phone, for example `kitchen-tablet` or `entry-tablet`.
+
+---
+
+## Step 5 — Register each browser (only needed for auto-open)
+
+Open the new dashboard on every device that should auto-open when the doorbell rings. Loading the card registers that device with Home Assistant.
+
+To see the registered IDs:
+
+1. Go to **Developer Tools → Actions**.
+2. Call action:
+
+   ```yaml
+   action: doorbell_live.list_clients
+   ```
+
+3. Copy the ID for each device.
+4. Add those IDs to **Auto-open targets** in the integration options (comma-separated or one per line), or to `auto_open_targets` in YAML.
+
+Only listed devices auto-open. A notification tap still opens the dashboard on the device that tapped it.
+
+---
+
+## Step 6 — Add the notification link
+
+In your doorbell automation, send a notification with a relative URL:
+
+```yaml
+action: notify.mobile_app_your_phone
+data:
+  title: Someone is at the door
+  message: Tap to open the live doorbell feed
+  data:
+    url: /doorbell-main?doorbell=1
+    clickAction: /doorbell-main?doorbell=1
+```
+
+Replace `notify.mobile_app_your_phone` with your own notification service.
+
+Use a relative URL so the Companion App opens the dashboard inside the app. A full `https://...` URL may open an external browser instead.
+
+Do not add a token or API key to this URL.
+
+---
+
+## Step 7 — Test it
+
+1. Open the dashboard. You should see a muted live preview.
+2. Tap the preview. The modal opens with audio on and the mic off.
+3. The speaker button has a thin ring that fills green with doorbell audio.
+4. Tap the mic button to start talkback. The browser asks for microphone permission, and the mic ring follows your voice.
+5. Move the mouse or tap the video to show the fading controls.
+6. Send yourself the notification from Step 6 and tap it. The dashboard should open the modal.
+7. Ring the doorbell. Only allowlisted devices should auto-open.
+
+---
+
+## Troubleshooting
+
+**Card is not found**
+
+- Confirm the dashboard resource from Step 2 exists.
+- Reload the browser after adding it.
+
+**No video**
+
+- Confirm the camera entity works in the normal Home Assistant camera view.
+- Confirm the card and integration use the same camera entity.
+
+**No audio level**
+
+- The camera stream must carry audio.
+- Check that the browser tab is not muted at the system level.
+
+**Microphone/talkback does not work**
+
+- Use HTTPS or localhost.
+- Simple mode requires the HA UniFi Protect integration to be loaded.
+- Standalone mode requires the correct console URL, camera ID, and API key.
+- PyAV is used from Home Assistant's `stream` integration. You do not need to install `ffmpeg` manually.
+
+**Auto-open does not happen**
+
+- Open the dashboard once on that device so it registers.
+- Call `doorbell_live.list_clients`, copy that device's exact ID, and add it to `auto_open_targets`.
+
+---
+
+## Security notes
+
+- Do not expose the UniFi console, RTSPS streams, or go2rtc directly to the internet.
+- Keep Home Assistant behind its normal authentication.
+- Do not put API keys or tokens in dashboard URLs.
+- If you use a reverse proxy, ask it to send `X-Robots-Tag: noindex, nofollow, noarchive` for the Home Assistant host.

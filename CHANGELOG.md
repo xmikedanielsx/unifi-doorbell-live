@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.1.5
+
+- Added a simple step-by-step HACS install guide covering both repositories and both Simple and Standalone modes.
+- Auto-open targets can now be entered comma-separated or one per line in the multiline options field.
+- Removed the obsolete `show_meters` option and the stale bundled card copy; install the card from its own HACS repository.
+- Default dashboard path is now `/doorbell-main`, matching the install guide.
+
+## 1.1.4
+
+- Store client `last_seen` as a timestamp.
+
+## 1.1.3
+
+- Move YAML configuration loading off the event loop.
+
+## 1.1.2
+
+- Fix YAML bootstrap and align the reported integration version.
+
 ## 1.1.1
 
 - Fixed the `SupportsResponse` import for Home Assistant 2026.8.1.

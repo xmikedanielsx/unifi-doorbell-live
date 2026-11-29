@@ -20,7 +20,7 @@ blueprint:
         text:
     dashboard_path:
       name: Doorbell dashboard path
-      default: /dashboard-doorbell
+      default: /doorbell-main
       selector:
         text:
     notify_service:

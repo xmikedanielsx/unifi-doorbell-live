@@ -5,14 +5,14 @@
 # URL presentation mode, not the UniFi connection mode.
 mode: auto
 name: Front Door
-camera_entity: camera.front_door_high
+camera_entity: camera.front_door
 
 # Simple mode reuses the configured Home Assistant UniFi Protect integration.
 # No console URL or API key is needed here.
 unifi_mode: simple
 
 # Relative dashboard path. The card adds ?doorbell=1 for notification deep links.
-dashboard_path: /dashboard-doorbell
+dashboard_path: /doorbell-main
 
 # Required for notification URLs.
 external_base_url: https://ha.example.com
@@ -35,4 +35,3 @@ auto_open_targets:
 ffmpeg_path: ""
 
 default_muted: true
-show_meters: true

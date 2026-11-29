@@ -24,7 +24,7 @@ condition: []
 action:
   - action: camera.snapshot
     target:
-      entity_id: camera.front_door_high
+      entity_id: camera.front_door
     data:
       filename: /config/www/doorbell.jpg
 
@@ -37,12 +37,12 @@ action:
       title: Someone is at the door
       message: Tap to open the live doorbell feed
       data:
-        url: /dashboard-doorbell?doorbell=1
-        clickAction: /dashboard-doorbell?doorbell=1
+        url: /doorbell-main?doorbell=1
+        clickAction: /doorbell-main?doorbell=1
         actions:
           - action: URI
             title: Open Doorbell
-            uri: /dashboard-doorbell?doorbell=1
+            uri: /doorbell-main?doorbell=1
 
   - action: music_assistant.play_announcement
     target:
@@ -58,13 +58,13 @@ mode: single
 Use a relative URL for iOS/Android Companion Apps:
 
 ```yaml
-url: /dashboard-doorbell?doorbell=1
+url: /doorbell-main?doorbell=1
 ```
 
 Use a full URL only when you intentionally want an external browser:
 
 ```yaml
-url: https://ha.example.com/dashboard-doorbell?doorbell=1
+url: https://ha.example.com/doorbell-main?doorbell=1
 ```
 
 The `doorbell=1` flag opens the doorbell modal on the device that tapped the notification. It does not force any other client to open.

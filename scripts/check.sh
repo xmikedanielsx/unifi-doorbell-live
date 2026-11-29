@@ -6,7 +6,7 @@ cd "$ROOT"
 
 python3 -m compileall -q custom_components
 
-if command -v node >/dev/null 2>&1; then
+if command -v node >/dev/null 2>&1 && [ -f www/community/doorbell-live/doorbell-live-card.js ]; then
   node --check www/community/doorbell-live/doorbell-live-card.js
 fi
 

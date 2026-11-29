@@ -15,11 +15,10 @@
           "unifi_api_key": "UniFi API key",
           "unifi_api_key_secret": "UniFi API key secret name",
           "talkback_enabled": "Enable talkback",
-          "auto_open_targets": "Auto-open targets (comma separated client IDs)",
+          "auto_open_targets": "Auto-open targets (comma or newline separated client IDs)",
           "ffmpeg_path": "ffmpeg path",
           "verify_ssl": "Verify UniFi SSL certificate",
-          "default_muted": "Start camera muted",
-          "show_meters": "Show audio and mic meters"
+          "default_muted": "Start camera muted"
         }
       }
     },
@@ -42,11 +41,10 @@
           "unifi_api_key": "UniFi API key",
           "unifi_api_key_secret": "UniFi API key secret name",
           "talkback_enabled": "Enable talkback",
-          "auto_open_targets": "Auto-open targets (comma separated client IDs)",
+          "auto_open_targets": "Auto-open targets (comma or newline separated client IDs)",
           "ffmpeg_path": "ffmpeg path",
           "verify_ssl": "Verify UniFi SSL certificate",
-          "default_muted": "Start camera muted",
-          "show_meters": "Show audio and mic meters"
+          "default_muted": "Start camera muted"
         }
       }
     }

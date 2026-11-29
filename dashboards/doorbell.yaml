@@ -1,8 +1,8 @@
-# Add this as a dashboard with URL: dashboard-doorbell
+# Add this as a dashboard with URL: doorbell-main
 # The path must match dashboard_path in doorbell_live.yaml.
 
 title: Doorbell
-path: dashboard-doorbell
+path: doorbell-main
 icon: mdi:doorbell-video
 views:
   - title: Live
@@ -11,12 +11,11 @@ views:
     badges: []
     cards:
       - type: custom:doorbell-live-card
-        camera_entity: camera.front_door_high
+        camera_entity: camera.front_door
         title: Front Door
-        target_id: front-door-main
+        target_id: doorbell-browser
         target_name: Main doorbell browser
         default_muted: true
-        show_meters: true
 
       # Optional camera wall. Install custom-cards/surveillance-card if you want this.
       # - type: custom:surveillance-card
@@ -25,11 +24,11 @@ views:
       #   show_capture_buttons: false
       #   focus_motion: false
       #   cameras:
-      #     - entity: camera.front_door_high
+      #     - entity: camera.front_door
       #     - entity: camera.driveway
 
       - type: entities
         title: Doorbell controls
         entities:
-          - entity: camera.front_door_high
+          - entity: camera.front_door
           - entity: binary_sensor.front_door_motion
