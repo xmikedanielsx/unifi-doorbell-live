@@ -252,7 +252,7 @@ When an allowlisted device auto-opens and nobody touches the screen before the d
 
 A card can only auto-open from an event when its dashboard is loaded. Create one hidden helper dashboard named **UniFi Doorbells** with URL path `/unifi-doorbells` and `show_in_sidebar: false`, and put one card there for each doorbell. This is the only dashboard auto targets require; adding cards to personal dashboards is optional.
 
-If a tablet normally sits on a different dashboard, install Browser Mod, register that browser once, and use a Browser Mod automation on `doorbell_live.unifi_protect_doorbell` to navigate it to `/unifi-doorbells?doorbell=1&auto_return=1`. The card README has the full automation YAML. The no-interaction timeout returns the browser to the dashboard it came from, so the tablet does not have to stay on the doorbell page.
+If a tablet normally sits on a different dashboard, install Browser Mod and register that browser once. In current Browser Mod versions the **Register** switch in `/browser-mod` is admin-only. If the tablet signs in with a non-admin user, open the Browser Mod integration settings as an admin, turn on **Auto-register**, reload the tablet's browser once, then turn Auto-register off again. Alternatively, temporarily sign in as admin on the tablet, enable **Register**, and sign back in with the normal user. Use a Browser Mod automation on `doorbell_live.unifi_protect_doorbell` to navigate the registered browser to `/unifi-doorbells/live?doorbell=1&auto_return=1`. The card README has the full automation YAML. The no-interaction timeout returns the browser to the dashboard it came from, so the tablet does not have to stay on the doorbell page.
 
 ---
 
