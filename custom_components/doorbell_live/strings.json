@@ -17,7 +17,7 @@
           "unifi_api_key_secret": "UniFi API key secret name (standalone only)",
           "talkback_enabled": "Enable talkback",
           "auto_open_targets": "Auto-open targets (comma separated client IDs)",
-          "ffmpeg_path": "ffmpeg path",
+          "ffmpeg_path": "ffmpeg path (fallback only)",
           "verify_ssl": "Verify UniFi SSL certificate (standalone only)",
           "default_muted": "Start camera muted",
           "show_meters": "Show audio and mic meters"
@@ -48,7 +48,7 @@
           "unifi_api_key_secret": "UniFi API key secret name (standalone only)",
           "talkback_enabled": "Enable talkback",
           "auto_open_targets": "Auto-open targets (comma separated client IDs)",
-          "ffmpeg_path": "ffmpeg path",
+          "ffmpeg_path": "ffmpeg path (fallback only)",
           "verify_ssl": "Verify UniFi SSL certificate (standalone only)",
           "default_muted": "Start camera muted",
           "show_meters": "Show audio and mic meters"

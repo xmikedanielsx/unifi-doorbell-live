@@ -30,7 +30,7 @@ auto_open_targets:
   - kitchen-tablet
   - entry-tablet
 
-# Optional. Leave blank to let HA find ffmpeg.
+# Optional fallback only. PyAV is used first; leave blank unless you need ffmpeg.
 ffmpeg_path: ""
 
 default_muted: true

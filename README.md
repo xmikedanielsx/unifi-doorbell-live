@@ -28,7 +28,7 @@ UniFi Protect doorbell press
 Browser mic
   -> HTTPS/WSS Home Assistant WebSocket
   -> Doorbell Live integration
-  -> ffmpeg Opus encoder
+  -> PyAV/libopus Opus encoder
   -> UniFi Protect talkback RTP session
 ```
 
@@ -134,7 +134,7 @@ Talkback requires:
 
 - `talkback_enabled: true`,
 - simple mode with a loaded HA UniFi Protect integration, or standalone mode with console URL, API key, and camera ID,
-- `ffmpeg` available in the HA environment,
+- PyAV (included with Home Assistant's `stream` integration), or an `ffmpeg` fallback,
 - HTTPS for microphone access except on localhost.
 
 See [docs/TALKBACK.md](docs/TALKBACK.md) for API key details.
