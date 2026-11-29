@@ -11,6 +11,8 @@ A Home Assistant custom integration and Lovelace card for a HA-hosted doorbell d
 - explicit auto-open target allowlist,
 - local, public proxied, and HA Cloud modes.
 
+[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=xmikedanielsx&repository=unifi-doorbell-live&category=integration)
+
 No public stream URL is created. No token is placed in the dashboard URL. Everything runs through Home Assistant authentication.
 
 ## Architecture
@@ -39,8 +41,8 @@ See [docs/INSTALL.md](docs/INSTALL.md).
 Short version:
 
 1. Install the custom integration from Marketplace/HACS or copy `custom_components/doorbell_live`.
-2. Copy `www/community/doorbell-live` into `/config/www/community/`.
-3. Add `/local/community/doorbell-live/doorbell-live-card.js` as a JavaScript module resource.
+2. Add the card repository [unifi-doorbell-live-card](https://github.com/xmikedanielsx/unifi-doorbell-live-card) as a Marketplace dashboard/plugin repository, or copy `www/community/doorbell-live` manually.
+3. Add `/local/community/unifi-doorbell-live-card/doorbell-live-card.js` as a JavaScript module resource.
 4. Create `/config/doorbell_live.yaml` from [sample/doorbell_live.yaml](sample/doorbell_live.yaml), or configure the integration from **Settings -> Devices & services**.
 5. Add [dashboards/doorbell.yaml](dashboards/doorbell.yaml) as a dashboard with path `dashboard-doorbell`.
 

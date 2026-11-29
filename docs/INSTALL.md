@@ -5,15 +5,21 @@
 HACS is now built into Home Assistant as **Settings -> Marketplace**.
 
 1. Open **Settings -> Marketplace**.
-2. Add this repository as a custom repository if it is not in the public catalog.
-3. Install **Doorbell Live**.
-4. Restart Home Assistant if prompted.
+2. In the upper-right corner, select **Add from link**.
+3. Under **GitHub link**, enter `https://github.com/xmikedanielsx/unifi-doorbell-live` or `xmikedanielsx/unifi-doorbell-live`.
+4. Select **Add**. If Marketplace asks for a type, choose **Integration**.
+5. Connect GitHub with the device code if prompted.
+6. Open the repository page and select **Install**.
+7. Restart Home Assistant if prompted.
+
+This repository contains the integration. The Lovelace card is a separate Marketplace repository: `xmikedanielsx/unifi-doorbell-live-card`. Add it the same way and choose **Dashboard**/**Plugin** if Marketplace asks for a type.
 
 ## Older Home Assistant with HACS
 
-1. In HACS, add this repository as a custom **Integration** repository.
-2. Install **Doorbell Live**.
-3. Restart Home Assistant.
+1. In HACS, add `xmikedanielsx/unifi-doorbell-live` as a custom **Integration** repository.
+2. Add `xmikedanielsx/unifi-doorbell-live-card` as a custom **Dashboard** repository.
+3. Install both repositories.
+4. Restart Home Assistant if prompted.
 
 ## Manual install
 
@@ -31,7 +37,7 @@ Restart Home Assistant.
 In **Settings -> Dashboards -> Resources**, add:
 
 ```text
-/local/community/doorbell-live/doorbell-live-card.js
+/local/community/unifi-doorbell-live-card/doorbell-live-card.js
 ```
 
 Type: `JavaScript module`.
