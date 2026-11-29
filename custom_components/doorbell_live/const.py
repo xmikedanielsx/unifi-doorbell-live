@@ -1,14 +1,14 @@
 """Constants for Doorbell Live."""
 
 DOMAIN = "doorbell_live"
-TITLE = "Doorbell Live"
+TITLE = "UniFi Protect Doorbell Live"
 
 VERSION = "1.0.0"
 
-EVENT_RING = "doorbell_live_ring"
+EVENT_UNIFI_DOORBELL = "doorbell_live_unifi_doorbell"
 EVENT_TALK_STATE = "doorbell_live_talk_state"
 
-SERVICE_RING = "ring"
+SERVICE_UNIFI_DOORBELL = "unifi_protect_doorbell"
 
 CONF_MODE = "mode"
 CONF_NAME = "name"

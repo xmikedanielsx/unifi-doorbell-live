@@ -1,9 +1,9 @@
-alias: Front doorbell ring
+alias: UniFi Protect front doorbell
 trigger:
   - platform: event
     event_type: event.received
     event_data:
-      event_type: ring
+      event_type: ring  # UniFi Protect native doorbell event value
 condition: []
 action:
   - action: camera.snapshot
@@ -12,21 +12,21 @@ action:
     data:
       filename: /config/www/doorbell.jpg
 
-  - action: doorbell_live.ring
+  - action: doorbell_live.unifi_protect_doorbell
     data:
-      source: front_door_ring
+      source: unifi_protect_doorbell
 
   - action: notify.mobile_app_example
     data:
       title: Someone is at the door
       message: Tap to open the live doorbell feed
       data:
-        url: /dashboard-doorbell?ring=1
-        clickAction: /dashboard-doorbell?ring=1
+        url: /dashboard-doorbell?doorbell=1
+        clickAction: /dashboard-doorbell?doorbell=1
         actions:
           - action: URI
             title: Open Doorbell
-            uri: /dashboard-doorbell?ring=1
+            uri: /dashboard-doorbell?doorbell=1
 
   - action: music_assistant.play_announcement
     target:

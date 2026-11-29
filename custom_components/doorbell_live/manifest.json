@@ -1,6 +1,6 @@
 {
   "domain": "doorbell_live",
-  "name": "Doorbell Live",
+  "name": "UniFi Protect Doorbell Live",
   "codeowners": ["@xmikedanielsx"],
   "config_flow": true,
   "dependencies": ["websocket_api"],

@@ -1,5 +1,5 @@
 blueprint:
-  name: Doorbell Live - Ring
+  name: UniFi Protect Doorbell Live
   description: Snapshot, notify with a dashboard deep link, fire Doorbell Live, and announce.
   domain: automation
   input:
@@ -68,7 +68,7 @@ trigger:
   - platform: event
     event_type: !input event_type
     event_data:
-      event_type: ring
+      event_type: ring  # UniFi Protect native doorbell event value
 
 condition: []
 
@@ -79,10 +79,10 @@ action:
     data:
       filename: !input snapshot_path
 
-  - action: doorbell_live.ring
+  - action: doorbell_live.unifi_protect_doorbell
     data:
       targets: "{{ _auto_open_targets }}"
-      source: front_door_ring
+      source: unifi_protect_doorbell
 
   - choose:
       - conditions:
@@ -94,12 +94,12 @@ action:
               title: Someone is at the door
               message: Tap to open the live doorbell feed
               data:
-                url: "{{ _dashboard_path }}?ring=1"
-                clickAction: "{{ _dashboard_path }}?ring=1"
+                url: "{{ _dashboard_path }}?doorbell=1"
+                clickAction: "{{ _dashboard_path }}?doorbell=1"
                 actions:
                   - action: URI
                     title: Open Doorbell
-                    uri: "{{ _dashboard_path }}?ring=1"
+                    uri: "{{ _dashboard_path }}?doorbell=1"
 
   - choose:
       - conditions:

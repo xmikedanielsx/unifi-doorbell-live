@@ -1,4 +1,4 @@
-# Doorbell Live
+# UniFi Protect Doorbell Live
 
 A Home Assistant custom integration and Lovelace card for a HA-hosted doorbell dashboard:
 
@@ -6,8 +6,8 @@ A Home Assistant custom integration and Lovelace card for a HA-hosted doorbell d
 - browser audio from the HA camera stream when the camera stream carries audio,
 - hold-style talkback from the browser microphone through authenticated HA WebSocket to UniFi Protect,
 - audio and mic meters,
-- ring modal at roughly `80vw x 80vh`,
-- notification deep links such as `/dashboard-doorbell?ring=1`,
+- doorbell modal at roughly `80vw x 80vh`,
+- notification deep links such as `/dashboard-doorbell?doorbell=1`,
 - explicit auto-open target allowlist,
 - local, public proxied, and HA Cloud modes.
 
@@ -16,10 +16,10 @@ No public stream URL is created. No token is placed in the dashboard URL. Everyt
 ## Architecture
 
 ```text
-UniFi Protect ring
+UniFi Protect doorbell press
   -> Home Assistant automation
   -> snapshot / notification / announcement
-  -> doorbell_live.ring
+  -> doorbell_live.unifi_protect_doorbell
   -> authenticated HA event
   -> approved dashboard client opens modal
 
@@ -87,7 +87,7 @@ action: doorbell_live.list_clients
 
 `list_clients` is admin-only. Put the desired IDs in `auto_open_targets`.
 
-When `doorbell_live.ring` fires, only those clients open automatically. A notification tap still opens the dashboard on the device that tapped it because the URL contains `?ring=1`.
+When `doorbell_live.unifi_protect_doorbell` fires, only those clients open automatically. A notification tap still opens the dashboard on the device that tapped it because the URL contains `?doorbell=1`.
 
 ## Notification example
 
@@ -98,12 +98,12 @@ data:
   title: Someone is at the door
   message: Tap to open the live doorbell feed
   data:
-    url: /dashboard-doorbell?ring=1
-    clickAction: /dashboard-doorbell?ring=1
+    url: /dashboard-doorbell?doorbell=1
+    clickAction: /dashboard-doorbell?doorbell=1
     actions:
       - action: URI
         title: Open Doorbell
-        uri: /dashboard-doorbell?ring=1
+        uri: /dashboard-doorbell?doorbell=1
 ```
 
 A full `https://...` URL may open an external browser instead of the Companion App.

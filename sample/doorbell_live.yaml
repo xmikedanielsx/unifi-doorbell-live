@@ -5,7 +5,7 @@ mode: proxied
 name: Front Door
 camera_entity: camera.front_door_high
 
-# Relative dashboard path. The card adds ?ring=1 for notification deep links.
+# Relative dashboard path. The card adds ?doorbell=1 for notification deep links.
 dashboard_path: /dashboard-doorbell
 
 # Required for notification URLs.

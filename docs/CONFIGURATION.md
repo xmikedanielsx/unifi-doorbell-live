@@ -60,8 +60,8 @@ auto_open_targets:
 
 Behavior:
 
-- `doorbell_live.ring` opens the modal only on listed clients.
-- `?ring=1` opens the modal on whichever client tapped the notification.
+- `doorbell_live.unifi_protect_doorbell` opens the modal only on listed clients.
+- `?doorbell=1` opens the modal on whichever client tapped the notification.
 - Manual "Open doorbell" always works.
 
 ## Audio defaults
@@ -78,7 +78,7 @@ The stream starts muted. The microphone is never enabled until the card asks for
 Call:
 
 ```yaml
-action: doorbell_live.ring
+action: doorbell_live.unifi_protect_doorbell
 data:
   source: test
 ```

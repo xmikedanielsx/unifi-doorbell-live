@@ -35,7 +35,7 @@ from .const import (
     DEFAULT_SHOW_METERS,
     DEFAULT_TALKBACK_ENABLED,
     DEFAULT_VERIFY_SSL,
-    EVENT_RING,
+    EVENT_UNIFI_DOORBELL,
     EVENT_TALK_STATE,
     SECRET_PREFIX,
 )
@@ -145,13 +145,13 @@ class DoorbellLiveManager:
     def list_clients(self) -> list[dict[str, Any]]:
         return sorted(self.clients.values(), key=lambda item: str(item.get("name", "")))
 
-    def fire_ring(
+    def fire_unifi_doorbell(
         self,
         *,
         targets: list[str] | None = None,
-        source: str = "automation",
+        source: str = "unifi_protect_doorbell",
     ) -> dict[str, Any]:
-        """Fire the ring event consumed by the custom card."""
+        """Fire the UniFi Protect doorbell event consumed by the custom card."""
         event_targets = self.auto_open_targets if targets is None else targets
         event_data = {
             "entry_id": self.entry.entry_id,
@@ -161,7 +161,7 @@ class DoorbellLiveManager:
             "targets": event_targets,
             "source": source,
         }
-        self.hass.bus.async_fire(EVENT_RING, event_data)
+        self.hass.bus.async_fire(EVENT_UNIFI_DOORBELL, event_data)
         return event_data
 
     def _api_key(self) -> str:

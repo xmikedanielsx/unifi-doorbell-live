@@ -6,7 +6,7 @@ The integration should not own all notification behavior. Use a normal HA automa
 
 ```text
 1. camera.snapshot
-2. doorbell_live.ring
+2. doorbell_live.unifi_protect_doorbell
 3. notify.mobile_app_...
 4. music_assistant.play_announcement
 ```
@@ -14,12 +14,12 @@ The integration should not own all notification behavior. Use a normal HA automa
 ## Example
 
 ```yaml
-alias: Front doorbell ring
+alias: UniFi Protect front doorbell
 trigger:
   - platform: event
     event_type: event.received
     event_data:
-      event_type: ring
+      event_type: ring  # UniFi Protect native doorbell event value
 condition: []
 action:
   - action: camera.snapshot
@@ -28,21 +28,21 @@ action:
     data:
       filename: /config/www/doorbell.jpg
 
-  - action: doorbell_live.ring
+  - action: doorbell_live.unifi_protect_doorbell
     data:
-      source: front_door_ring
+      source: unifi_protect_doorbell
 
   - action: notify.mobile_app_example
     data:
       title: Someone is at the door
       message: Tap to open the live doorbell feed
       data:
-        url: /dashboard-doorbell?ring=1
-        clickAction: /dashboard-doorbell?ring=1
+        url: /dashboard-doorbell?doorbell=1
+        clickAction: /dashboard-doorbell?doorbell=1
         actions:
           - action: URI
             title: Open Doorbell
-            uri: /dashboard-doorbell?ring=1
+            uri: /dashboard-doorbell?doorbell=1
 
   - action: music_assistant.play_announcement
     target:
@@ -58,25 +58,25 @@ mode: single
 Use a relative URL for iOS/Android Companion Apps:
 
 ```yaml
-url: /dashboard-doorbell?ring=1
+url: /dashboard-doorbell?doorbell=1
 ```
 
 Use a full URL only when you intentionally want an external browser:
 
 ```yaml
-url: https://ha.example.com/dashboard-doorbell?ring=1
+url: https://ha.example.com/dashboard-doorbell?doorbell=1
 ```
 
-The `ring=1` flag opens the doorbell modal on the device that tapped the notification. It does not force any other client to open.
+The `doorbell=1` flag opens the doorbell modal on the device that tapped the notification. It does not force any other client to open.
 
 ## Per-device auto-open
 
-Set `auto_open_targets` in the integration config. Only those clients open when `doorbell_live.ring` fires.
+Set `auto_open_targets` in the integration config. Only those clients open when `doorbell_live.unifi_protect_doorbell` fires.
 
 To override targets for one automation:
 
 ```yaml
-action: doorbell_live.ring
+action: doorbell_live.unifi_protect_doorbell
 data:
   targets:
     - kitchen-tablet

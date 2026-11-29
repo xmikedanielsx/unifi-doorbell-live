@@ -1,6 +1,6 @@
-ring:
-  name: Ring
-  description: Fire the Doorbell Live ring event so approved dashboards open automatically.
+unifi_protect_doorbell:
+  name: UniFi Protect Doorbell
+  description: Fire the UniFi Protect doorbell press event so approved dashboards open automatically.
   fields:
     targets:
       name: Auto-open targets
@@ -13,8 +13,8 @@ ring:
       name: Source
       description: Informational source label stored in the event.
       required: false
-      default: automation
-      example: front_door_doorbell
+      default: unifi_protect_doorbell
+      example: unifi_protect_doorbell
       selector:
         text:
 list_clients:

@@ -14,8 +14,8 @@ from . import websocket_api as doorbell_ws
 from .const import (
     DATA_MANAGER,
     DOMAIN,
-    EVENT_RING,
-    SERVICE_RING,
+    EVENT_UNIFI_DOORBELL,
+    SERVICE_UNIFI_DOORBELL,
 )
 from .manager import DoorbellLiveManager
 from .yaml_config import load_standalone_config
@@ -24,10 +24,10 @@ _LOGGER = logging.getLogger(__name__)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-SERVICE_RING_SCHEMA = vol.Schema(
+SERVICE_UNIFI_DOORBELL_SCHEMA = vol.Schema(
     {
         vol.Optional("targets"): vol.Any(cv.string, [cv.string]),
-        vol.Optional("source", default="automation"): cv.string,
+        vol.Optional("source", default="unifi_protect_doorbell"): cv.string,
     }
 )
 
@@ -38,7 +38,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
     doorbell_ws.async_register(hass)
 
-    async def async_handle_ring(call: ServiceCall) -> None:
+    async def async_handle_unifi_doorbell(call: ServiceCall) -> None:
         targets = call.data.get("targets")
         if isinstance(targets, str):
             targets = [item.strip() for item in targets.split(",") if item.strip()]
@@ -51,7 +51,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         ]
         if not managers:
             hass.bus.async_fire(
-                EVENT_RING,
+                EVENT_UNIFI_DOORBELL,
                 {
                     "targets": targets or [],
                     "source": source,
@@ -61,14 +61,14 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             return
 
         for manager in managers:
-            manager.fire_ring(targets=targets, source=source)
+            manager.fire_unifi_doorbell(targets=targets, source=source)
 
-    if not hass.services.has_service(DOMAIN, SERVICE_RING):
+    if not hass.services.has_service(DOMAIN, SERVICE_UNIFI_DOORBELL):
         hass.services.async_register(
             DOMAIN,
-            SERVICE_RING,
-            async_handle_ring,
-            schema=SERVICE_RING_SCHEMA,
+            SERVICE_UNIFI_DOORBELL,
+            async_handle_unifi_doorbell,
+            schema=SERVICE_UNIFI_DOORBELL_SCHEMA,
         )
 
     async def async_handle_list_clients(call: ServiceCall) -> dict:

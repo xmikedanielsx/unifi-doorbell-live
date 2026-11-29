@@ -12,7 +12,7 @@ Do not forward UniFi RTSPS, UniFi console admin, or go2rtc port `1984`.
 - WebSocket commands use the browser's HA session.
 - Talkback commands require an admin user.
 - No token is placed in a dashboard URL.
-- `?ring=1` is only a UI flag. It grants no access.
+- `?doorbell=1` is only a UI flag. It grants no access. `?ring=1` remains accepted as an alias.
 
 ## Secrets
 

@@ -1,4 +1,4 @@
-const DL_EVENT = "doorbell_live_ring";
+const DL_EVENT = "doorbell_live_unifi_doorbell";
 const DL_TALK_STATE = "doorbell_live_talk_state";
 const WS_CONFIG = "doorbell_live/config";
 const WS_REGISTER_CLIENT = "doorbell_live/register_client";
@@ -143,7 +143,8 @@ class DoorbellLiveModal extends HTMLElement {
   _removeQueryFlag() {
     const url = new URL(window.location.href);
     let changed = false;
-    for (const key of ["ring", "doorbell"]) {
+    // `ring` is accepted as a legacy alias for `doorbell`.
+    for (const key of ["doorbell", "ring"]) {
       if (url.searchParams.has(key)) {
         url.searchParams.delete(key);
         changed = true;
@@ -640,7 +641,7 @@ class DoorbellLiveCard extends HTMLElement {
       const unsubs = [];
       unsubs.push(
         await this._hass.connection.subscribeEvents(
-          (event) => this._handleRing(event.data || {}),
+          (event) => this._handleUniFiDoorbell(event.data || {}),
           DL_EVENT
         )
       );
@@ -662,7 +663,7 @@ class DoorbellLiveCard extends HTMLElement {
     }
   }
 
-  _handleRing(data) {
+  _handleUniFiDoorbell(data) {
     const targets = Array.isArray(data.targets) ? data.targets.map(String) : [];
     if (!targets.length) return;
     const ids = [this._clientId, this._config.target_id, this._config.target_name]
