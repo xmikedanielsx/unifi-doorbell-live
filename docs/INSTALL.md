@@ -46,9 +46,11 @@ Older HACS installs may also use:
 Either:
 
 - use **Settings -> Devices & services -> Add integration -> Doorbell Live**, or
-- copy `sample/doorbell_live.yaml` to `/config/doorbell_live.yaml` and edit it.
+- add `doorbell_live:` to `configuration.yaml`, copy `sample/doorbell_live.yaml` to `/config/doorbell_live.yaml`, and edit it.
 
-The YAML file is imported on Home Assistant startup. The default `unifi_mode` is `simple`, which reuses your existing Home Assistant UniFi Protect integration. Choose `standalone` only if you want to supply the console URL, camera ID, and API key yourself.
+The `doorbell_live:` marker is required so Home Assistant loads the integration at startup. The YAML file is imported as a config entry only if no entry already exists. After that first import, YAML changes do not update the entry; use the UI or delete the entry and restart to re-import.
+
+The default `unifi_mode` is `simple`, which reuses your existing Home Assistant UniFi Protect integration. Choose `standalone` only if you want to supply the console URL, camera ID, and API key yourself.
 
 If you already have a Doorbell Live config entry created by an older release, edit it in the UI and set **UniFi connection mode** to **Simple**, or delete the config entry so the updated YAML file is imported again.
 

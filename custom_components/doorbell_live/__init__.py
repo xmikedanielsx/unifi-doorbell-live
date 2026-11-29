@@ -21,7 +21,14 @@ from .yaml_config import load_standalone_config
 
 _LOGGER = logging.getLogger(__name__)
 
-CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+# Allow a minimal `doorbell_live:` marker in configuration.yaml. Home
+# Assistant only calls async_setup() for a custom integration when the domain
+# appears in YAML or a config entry already exists. The marker lets a fresh
+# install import /config/doorbell_live.yaml into a config entry on startup.
+CONFIG_SCHEMA = vol.Schema(
+    {DOMAIN: vol.Schema({}, extra=vol.ALLOW_EXTRA)},
+    extra=vol.ALLOW_EXTRA,
+)
 
 SERVICE_UNIFI_DOORBELL_SCHEMA = vol.Schema(
     {

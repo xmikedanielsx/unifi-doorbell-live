@@ -1,5 +1,7 @@
 # Configuration
 
+To bootstrap from YAML, keep `doorbell_live:` in `configuration.yaml` and place your settings in `/config/doorbell_live.yaml`. The file is imported only when no config entry exists; later YAML edits do not update an existing entry.
+
 There are two independent mode settings:
 
 - `mode` controls how URLs are presented to the browser and in notifications.

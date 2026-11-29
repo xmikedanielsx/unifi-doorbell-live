@@ -38,9 +38,15 @@ Browser mic
 2. Add `xmikedanielsx/unifi-doorbell-live-card` as a custom **Dashboard/Plugin** repository.
 3. Install both repositories.
 4. Restart Home Assistant if prompted.
-5. Add `/local/community/unifi-doorbell-live-card/doorbell-live-card.js` as a **JavaScript module** resource.
-6. Create `/config/doorbell_live.yaml` from [sample/doorbell_live.yaml](sample/doorbell_live.yaml), or configure the integration from **Settings -> Devices & services**.
-7. Add [dashboards/doorbell.yaml](dashboards/doorbell.yaml) as a dashboard with path `dashboard-doorbell`.
+5. Add `/hacsfiles/unifi-doorbell-live-card/doorbell-live-card.js` as a **JavaScript module** resource (HACS usually adds this for you).
+6. Add the following line to `configuration.yaml` so Home Assistant loads the integration at startup:
+
+   ```yaml
+   doorbell_live:
+   ```
+
+7. Create `/config/doorbell_live.yaml` from [sample/doorbell_live.yaml](sample/doorbell_live.yaml), or configure the integration from **Settings -> Devices & services**.
+8. Add [dashboards/doorbell.yaml](dashboards/doorbell.yaml) as a dashboard with path `dashboard-doorbell`.
 
 See [docs/INSTALL.md](docs/INSTALL.md) for details.
 
@@ -66,7 +72,7 @@ The camera ID is discovered from the UniFi camera entity registry in simple mode
 
 ## Config file
 
-The integration reads `/config/doorbell_live.yaml` at startup and imports it as a config entry if one does not already exist.
+The integration reads `/config/doorbell_live.yaml` at startup and imports it as a config entry only when no entry exists yet. Keep the `doorbell_live:` marker in `configuration.yaml`. After the first import, YAML changes do not update the existing entry; edit the entry in the UI or delete the entry and restart to re-import the file.
 
 ```yaml
 mode: auto
