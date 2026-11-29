@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- Fixed the `SupportsResponse` import for Home Assistant 2026.8.1.
+- The config flow now loads correctly so the integration can be added from **Settings -> Devices & services**.
+
 ## 1.1.0
 
 - Added `unifi_mode: simple` (default) to reuse the configured Home Assistant UniFi Protect integration.
