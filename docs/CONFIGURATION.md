@@ -69,7 +69,7 @@ mode: auto
 unifi_mode: simple
 name: Front Door
 camera_entity: camera.front_door
-dashboard_path: /doorbell-main
+dashboard_path: /unifi-doorbells
 external_base_url: https://ha.example.com
 ```
 
@@ -148,7 +148,7 @@ notify_color: "#03A9F4"
 - `notify_channel`: Android notification channel; users control its sound and importance in device settings.
 - `notify_enabled`: initial state of the **Doorbell notifications** switch. Toggle that entity in HA to control the built-in notification without editing YAML.
 
-The deep link `/doorbell-main?doorbell=1` is built automatically from `dashboard_path`.
+The deep link `/unifi-doorbells?doorbell=1` is built automatically from `dashboard_path`.
 
 ## Sounds
 

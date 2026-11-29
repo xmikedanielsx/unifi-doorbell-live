@@ -7,7 +7,7 @@ A Home Assistant custom integration and Lovelace card for a HA-hosted doorbell d
 - hold-style talkback from the browser microphone through authenticated HA WebSocket to UniFi Protect,
 - audio and mic meters,
 - doorbell modal at roughly `92vw x 86vh`,
-- notification deep links such as `/doorbell-main?doorbell=1`,
+- notification deep links such as `/unifi-doorbells?doorbell=1`,
 - built-in HA notifications with editable title/message, a doorbell icon, and a switch entity,
 - uploaded MP3 sound on allowlisted browser targets,
 - uploaded MP3 alerts on one or more HA `media_player` speakers,
@@ -19,7 +19,7 @@ A Home Assistant custom integration and Lovelace card for a HA-hosted doorbell d
 
 No public stream URL is created. No token is placed in the dashboard URL. Everything runs through Home Assistant authentication.
 
-[Start with the step-by-step HACS install guide](INSTALL.md).
+[Start with the step-by-step HACS install guide](INSTALL.md). For a clean removal, see [Uninstall / clean removal](INSTALL.md#uninstall--clean-removal).
 
 ## Architecture
 
@@ -86,7 +86,7 @@ The integration reads `/config/doorbell_live.yaml` at startup and imports it as 
 mode: auto
 unifi_mode: simple
 camera_entity: camera.front_door
-dashboard_path: /doorbell-main
+dashboard_path: /unifi-doorbells
 external_base_url: https://ha.example.com
 
 talkback_enabled: true

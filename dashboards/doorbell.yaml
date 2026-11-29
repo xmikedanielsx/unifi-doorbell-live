@@ -1,9 +1,10 @@
-# Add this as a dashboard with URL: doorbell-main
+# Add this as a dashboard with URL: unifi-doorbells
 # The path must match dashboard_path in doorbell_live.yaml.
 
-title: Doorbell
-path: doorbell-main
+title: UniFi Doorbells
+path: unifi-doorbells
 icon: mdi:doorbell-video
+show_in_sidebar: false
 views:
   - title: Live
     path: live
@@ -13,7 +14,7 @@ views:
       - type: custom:doorbell-live-card
         camera_entity: camera.front_door
         title: Front Door
-        target_id: doorbell-browser
+        target_id: 0123456789abcdef0123456789abcdef
         target_name: Main doorbell browser
         default_muted: true
 

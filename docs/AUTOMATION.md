@@ -37,12 +37,12 @@ action:
       title: Someone is at the door
       message: Tap to open the live doorbell feed
       data:
-        url: /doorbell-main?doorbell=1
-        clickAction: /doorbell-main?doorbell=1
+        url: /unifi-doorbells?doorbell=1
+        clickAction: /unifi-doorbells?doorbell=1
         actions:
           - action: URI
             title: Open Doorbell
-            uri: /doorbell-main?doorbell=1
+            uri: /unifi-doorbells?doorbell=1
 
   - action: music_assistant.play_announcement
     target:
@@ -58,13 +58,13 @@ mode: single
 Use a relative URL for iOS/Android Companion Apps:
 
 ```yaml
-url: /doorbell-main?doorbell=1
+url: /unifi-doorbells?doorbell=1
 ```
 
 Use a full URL only when you intentionally want an external browser:
 
 ```yaml
-url: https://ha.example.com/doorbell-main?doorbell=1
+url: https://ha.example.com/unifi-doorbells?doorbell=1
 ```
 
 The `doorbell=1` flag opens the doorbell modal on the device that tapped the notification. It does not force any other client to open.

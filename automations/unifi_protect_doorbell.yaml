@@ -21,12 +21,12 @@ action:
       title: Someone is at the door
       message: Tap to open the live doorbell feed
       data:
-        url: /doorbell-main?doorbell=1
-        clickAction: /doorbell-main?doorbell=1
+        url: /unifi-doorbells?doorbell=1
+        clickAction: /unifi-doorbells?doorbell=1
         actions:
           - action: URI
             title: Open Doorbell
-            uri: /doorbell-main?doorbell=1
+            uri: /unifi-doorbells?doorbell=1
 
   - action: music_assistant.play_announcement
     target:

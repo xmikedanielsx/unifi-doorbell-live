@@ -12,7 +12,7 @@ camera_entity: camera.front_door
 unifi_mode: simple
 
 # Relative dashboard path. The card adds ?doorbell=1 for notification deep links.
-dashboard_path: /doorbell-main
+dashboard_path: /unifi-doorbells
 
 # Required for notification URLs.
 external_base_url: https://ha.example.com
