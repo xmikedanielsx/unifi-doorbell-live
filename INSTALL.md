@@ -417,12 +417,16 @@ Use this to strip this project from a Home Assistant install, for example before
 2. **Delete the hidden dashboard** named **UniFi Doorbells** (`/unifi-doorbells`) under **Settings → Dashboards**.
 3. **Delete the card resource** `doorbell-live-card.js` under **Settings → Dashboards → Resources**.
 4. **Delete every Doorbell Live config entry** under **Settings → Devices & services → Doorbell Live → Delete**.
-5. **Remove uploaded sounds** by deleting `/config/www/doorbell_live` with File Editor, Studio Code Server, or the Terminal add-on. HACS does not remove this folder.
-6. **Remove any diagnostic helpers** you created during testing under **Settings → Devices & services → Helpers**. Removing only the entity registry entry is not enough; delete the helper itself.
-7. **Uninstall both HACS repositories**:
+5. **Remove YAML configuration** if you used Option B:
+   - Delete `/config/doorbell_live.yaml`.
+   - Remove the `doorbell_live:` marker from `configuration.yaml` if you added it.
+   - If either file remains, the next restart silently re-imports the old settings and blocks a fresh UI setup.
+6. **Remove uploaded sounds** by deleting `/config/www/doorbell_live` with File Editor, Studio Code Server, or the Terminal add-on. HACS does not remove this folder.
+7. **Remove any diagnostic helpers** you created during testing under **Settings → Devices & services → Helpers**. Removing only the entity registry entry is not enough; delete the helper itself.
+8. **Uninstall both HACS repositories**:
    - Uninstall **UniFi Protect Doorbell Live** and **UniFi Protect Doorbell Live Card**.
    - Remove their custom repository entries from HACS **Custom repositories**.
-8. **Deregister Browser Mod browsers** that were registered for this project:
+9. **Deregister Browser Mod browsers** that were registered for this project:
    - If **Auto-register** is on, turn it off first, or active browsers will be recreated.
    - In the Browser Mod panel, unregister the target browser, or call:
 
@@ -434,7 +438,7 @@ Use this to strip this project from a Home Assistant install, for example before
      ```
 
    - Confirm no Browser Mod devices for those browsers remain under **Settings → Devices & services → Browser Mod**.
-9. **Restart Home Assistant**. This clears in-memory services and restored states.
-10. Optional: remove `/config/www/doorbell.jpg` only if no other automation writes or uses it.
+10. **Restart Home Assistant**. This clears in-memory services and restored states.
+11. Optional: remove `/config/www/doorbell.jpg` only if no other automation writes or uses it.
 
-**EXPECTED RESULT:** No `doorbell_live` config entries, services, dashboards, resources, automations, helpers, HACS repositories, uploaded sound folder, or Browser Mod devices for this project remain.
+**EXPECTED RESULT:** No `doorbell_live` config entries, services, dashboards, resources, automations, helpers, HACS repositories, YAML config file/marker, uploaded sound folder, or Browser Mod devices for this project remain.
