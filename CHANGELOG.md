@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+- Speaker alerts now use Music Assistant announcements when the target is a Music Assistant player. The current song and its position are preserved, and the original music volume is restored after the alert.
+- Music Assistant announcements use the configured **Alert speaker volume** without permanently changing the music volume.
+- Other media players now request announcement playback when supported, with the existing `volume_set` + `play_media` behavior as the fallback.
+
 ## 1.2.0
 
 - Added automatic discovery of UniFi Protect doorbells in Simple mode. Each selected doorbell gets its own hub.

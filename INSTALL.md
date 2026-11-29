@@ -262,7 +262,7 @@ When the doorbell event matches an allowlisted browser, that card opens and play
 4. Set **Alert speaker volume**.
 5. Save.
 
-Home Assistant calls `media_player.volume_set` and `media_player.play_media` on each selected speaker. Some speaker integrations need an absolute URL; fill in **External base URL** so the relative `/local/...` URL can be expanded.
+For Music Assistant players, Home Assistant calls `music_assistant.play_announcement`. The current song, its position, and the original music volume are restored after the alert. For other speakers, Doorbell Live requests announcement playback with `media_player.play_media`; if that player has no announcement support, it falls back to `media_player.volume_set` followed by `media_player.play_media`. Some speaker integrations need an absolute URL; fill in **External base URL** so the relative `/local/...` URL can be expanded.
 
 Uploaded MP3s are copied to `/config/www/doorbell_live` and served from `/local/doorbell_live`. They are static files, not camera streams, and are not secret. Do not put sensitive audio in them.
 

@@ -153,7 +153,7 @@ The notification uses a relative URL so the Companion App opens the dashboard in
 Upload separate MP3 files in the integration options:
 
 - **Target sound** plays in the card on each allowlisted auto-open browser when the doorbell event matches. Some browsers require one prior tap/click before unmuted playback.
-- **Speaker alerts** call `media_player.volume_set` and `media_player.play_media` on one or more selected HA speakers.
+- **Speaker alerts** use `music_assistant.play_announcement` on Music Assistant speakers so the current song, its position, and the original volume are restored. Other players request announcement playback with `media_player.play_media`, falling back to `volume_set` + `play_media` when announcement support is unavailable.
 
 Both can be controlled with the **Doorbell target sound** and **Doorbell speaker alerts** switch entities. Uploaded files are copied to `/config/www/doorbell_live` and served from `/local/doorbell_live`; they are static files, not camera streams, so do not put sensitive audio in them.
 

@@ -13,6 +13,7 @@ from typing import Any
 import yaml
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 
 from .const import (
@@ -353,12 +354,44 @@ class DoorbellLiveManager:
             _LOGGER.debug("Speaker alert is enabled but no MP3 is configured")
             return
 
+        # Music Assistant has a real announcement service: it pauses the
+        # current track, plays the sound at the requested volume, then restores
+        # both the track position and the original volume. Using plain
+        # media_player.play_media there would replace the queue and skip ahead.
+        announce_volume = max(1, min(100, round(self.alert_volume * 100)))
+        ma_announcements = self.hass.services.has_service(
+            "music_assistant", "play_announcement"
+        )
+        registry = er.async_get(self.hass) if ma_announcements else None
+
         for entity_id in speakers:
             if self.hass.states.get(entity_id) is None:
                 _LOGGER.warning(
                     "Speaker alert target %s is not available", entity_id
                 )
                 continue
+
+            registry_entry = registry.async_get(entity_id) if registry else None
+            if registry_entry and registry_entry.platform == "music_assistant":
+                try:
+                    await self.hass.services.async_call(
+                        "music_assistant",
+                        "play_announcement",
+                        {
+                            "entity_id": entity_id,
+                            "url": url,
+                            "announce_volume": announce_volume,
+                        },
+                        blocking=False,
+                    )
+                except Exception as err:  # pragma: no cover - player dependent
+                    _LOGGER.warning(
+                        "Failed to play doorbell announcement on %s: %s",
+                        entity_id,
+                        err,
+                    )
+                continue
+
             try:
                 await self.hass.services.async_call(
                     "media_player",
@@ -378,6 +411,7 @@ class DoorbellLiveManager:
                         "entity_id": entity_id,
                         "media_content_id": url,
                         "media_content_type": "music",
+                        "announce": True,
                     },
                     blocking=False,
                 )

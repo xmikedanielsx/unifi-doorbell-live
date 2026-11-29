@@ -151,7 +151,7 @@ alert_volume: 0.8
 ```
 
 - `target_sound_enabled`: controls the **Doorbell target sound** switch. When enabled, the card on each allowlisted auto-open target plays `target_sound_url`. Browsers may require one prior tap/click on the dashboard before they allow unmuted playback.
-- `alert_enabled`: controls the **Doorbell speaker alerts** switch. When enabled, HA calls `media_player.volume_set` and `media_player.play_media` on every entity in `alert_speakers`.
+- `alert_enabled`: controls the **Doorbell speaker alerts** switch. When enabled, Music Assistant players use `music_assistant.play_announcement`, which restores the current song, position, and volume after the alert. Other players request announcement playback with `media_player.play_media`, falling back to `volume_set` + `play_media` when announcement support is unavailable.
 - `alert_speakers`: one or more HA `media_player` entity IDs. Some speakers need an absolute URL; set `external_base_url` so the relative `/local/...` URL is expanded.
 - MP3s are static files under HA's `www` folder. They are not camera streams and are not secret, so do not put sensitive audio in them.
 
