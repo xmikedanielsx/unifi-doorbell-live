@@ -8,7 +8,7 @@ from typing import Any
 DOMAIN = "doorbell_live"
 TITLE = "UniFi Protect Doorbell Live"
 
-VERSION = "1.2.2"
+VERSION = "1.2.3"
 
 EVENT_UNIFI_DOORBELL = "doorbell_live_unifi_doorbell"
 EVENT_TALK_STATE = "doorbell_live_talk_state"

@@ -79,20 +79,32 @@ external_base_url: https://ha.example.com
 
 ## Auto-open targets
 
-The card registers a stable ID in browser local storage. To see registered clients:
+Use the Home Assistant device ID for each tablet or phone:
+
+1. Go to **Settings → Devices & services → Devices**.
+2. Search for the device name and click it.
+3. The URL is `/config/devices/device/<device-id>`; copy the hex ID after the last `/`.
+4. Alternatively, go to **Entities**, search the device's `device_tracker` entity, click it, then click **Device** and copy the ID from the URL.
+
+Put that ID in both the integration and the card on that device:
+
+```yaml
+# integration
+auto_open_targets:
+  - 0123456789abcdef0123456789abcdef
+auto_open_return_seconds: 30
+```
+
+```yaml
+# card
+target_id: 0123456789abcdef0123456789abcdef
+```
+
+Open the dashboard once on the device so the card registers. `doorbell_live.list_clients` is optional and admin-only if you want to confirm registration:
 
 ```yaml
 action: doorbell_live.list_clients
 response_variable: doorbell_clients
-```
-
-Then:
-
-```yaml
-auto_open_targets:
-  - kitchen-tablet
-  - entry-tablet
-auto_open_return_seconds: 30
 ```
 
 Behavior:

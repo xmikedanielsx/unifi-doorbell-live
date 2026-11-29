@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.3
+
+- Documentation now explains how to copy a Home Assistant device ID from Devices/Entities and use it as the auto-open target on the card.
+- UI labels and examples now refer to HA device IDs instead of generic client IDs.
+- Clarified the device-ID lookup steps with ordinary example entity names.
+
 ## 1.2.2
 
 - Added `auto_open_return_seconds` (default 30). An allowlisted auto-open target that is not touched before the timeout closes the modal and returns to the page it came from.

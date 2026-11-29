@@ -98,7 +98,7 @@ Use this if you already have the Home Assistant UniFi Protect integration config
    - **Dashboard path**: `/doorbell-main`
    - **External base URL**: your public Home Assistant URL, for example `https://ha.example.com`
    - **Talkback enabled**: on
-   - **Auto-open targets**: leave blank for now
+   - **Auto-open targets**: add the IDs you will use in Step 4, or add them after Step 4
    - **Auto-open return delay (seconds)**: `30` is a good default. Set `0` to disable the automatic timeout; closing the modal still returns to the previous page.
    - **Default muted**: on
 6. Optional: upload an MP3 for **Target sound** and/or **Speaker alerts**. See Step 7.
@@ -200,7 +200,7 @@ After the first import, edit the config entry in the UI. If you want YAML to be 
 type: custom:doorbell-live-card
 camera_entity: camera.front_door
 title: Front Door
-target_id: doorbell-browser
+target_id: DEVICE_ID_FROM_STEP_5
 target_name: Main doorbell browser
 default_muted: true
 # Optional per-device override; 0 disables the timeout, close still returns.
@@ -209,7 +209,7 @@ auto_open_return_seconds: 30
 
 Use the same `camera_entity` you used in the integration config.
 
-`target_id` is this browser's allowlist ID. Use a different ID on each tablet or phone, for example `kitchen-tablet` or `entry-tablet`.
+`target_id` must be the device ID you copied in Step 5. Use the ID of the tablet or phone that loads this dashboard.
 
 If you created several doorbells with discovery, add the hub's `entry_id` so this card only reacts to its own doorbell:
 
@@ -218,7 +218,7 @@ type: custom:doorbell-live-card
 entry_id: your-entry-id-here
 camera_entity: camera.front_door
 title: Front Door
-target_id: doorbell-browser
+target_id: DEVICE_ID_FROM_STEP_5
 default_muted: true
 auto_open_return_seconds: 30
 ```
@@ -227,22 +227,24 @@ To find entry IDs, call `doorbell_live.list_doorbells` in **Developer Tools → 
 
 ---
 
-## Step 5 — Register each browser (only needed for auto-open)
+## Step 5 — Add auto-open targets (only needed for auto-open)
 
-Open the new dashboard on every device that should auto-open when the doorbell rings. Loading the card registers that device with Home Assistant.
+Use the Home Assistant **device ID** for each tablet or phone. The card and the integration must contain the same ID. A device ID by itself does not open the modal; the card must report that ID, which is why Step 5 and the card's `target_id` must match.
 
-To see the registered IDs:
+Find the device ID in Home Assistant:
 
-1. Go to **Developer Tools → Actions**.
-2. Call action:
+1. Go to **Settings → Devices & services → Devices**.
+2. Search for the device, for example `home_ipad`.
+3. Click the device. The URL becomes `/config/devices/device/<device-id>`.
+4. Copy the 32-character hex ID after the last `/`. For example: `0123456789abcdef0123456789abcdef`.
+5. Alternative: open **Settings → Devices & services → Entities**, search `device_tracker.home_ipad`, click the entity, then click its **Device** link and copy the ID from the URL.
 
-   ```yaml
-   action: doorbell_live.list_clients
-   ```
+Then:
 
-3. Copy the ID for each device.
-4. Add those IDs to **Auto-open targets** in the integration options (comma-separated or one per line), or to `auto_open_targets` in YAML.
-5. Choose the **Auto-open return delay** in the integration options, or `auto_open_return_seconds` in YAML. The default is 30 seconds; `0` disables the automatic timeout.
+1. Add that ID to **Auto-open targets** in the integration options (comma-separated or one per line), or to `auto_open_targets` in YAML.
+2. Set `target_id: <that same device ID>` in the card on that device, as shown in Step 4.
+3. Open the doorbell dashboard once on that device so the card registers the ID. Optional: call `doorbell_live.list_clients` in **Developer Tools → Actions** to confirm it appears.
+4. Choose the **Auto-open return delay** in the integration options, or `auto_open_return_seconds` in YAML. The default is 30 seconds; `0` disables the automatic timeout.
 
 When an allowlisted device auto-opens and nobody touches the screen before the delay expires, the card closes the modal and returns to the page that was open before the doorbell event. Any tap, key press, or scroll keeps the modal open, but closing it still returns to that previous page. A notification tap still opens the dashboard on the device that tapped it and is not timed.
 

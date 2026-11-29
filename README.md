@@ -123,13 +123,22 @@ You can also configure everything from the UI. Use secrets in YAML for anything 
 
 ## Auto-open targets
 
-Each browser/tablet registers a stable client ID with HA the first time it loads the card. To find IDs, call the action:
+Use the Home Assistant **device ID** for each tablet or phone. Find it in **Settings → Devices & services → Devices**, search the device name, click it, and copy the hex ID from the URL (`/config/devices/device/<device-id>`). You can also open **Entities**, search the device's `device_tracker`, click it, then click **Device**.
+
+Put that same ID in both places:
 
 ```yaml
-action: doorbell_live.list_clients
+# integration configuration
+auto_open_targets:
+  - 0123456789abcdef0123456789abcdef
 ```
 
-`list_clients` is admin-only. Put the desired IDs in `auto_open_targets`.
+```yaml
+# card on that device
+target_id: 0123456789abcdef0123456789abcdef
+```
+
+Open the dashboard once on that device so the card registers. `doorbell_live.list_clients` is optional and admin-only; it lets you confirm registration.
 
 When `doorbell_live.unifi_protect_doorbell` fires, only those clients open automatically. The action's `targets` field is for auto-open only; it never changes who receives a notification. A notification tap still opens the dashboard on the device that tapped it because the URL contains `?doorbell=1`.
 
