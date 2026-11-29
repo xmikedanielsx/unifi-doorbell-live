@@ -1,25 +1,17 @@
 # Install
 
-## Home Assistant 2026.11+
+## HACS custom repositories
 
-HACS is now built into Home Assistant as **Settings -> Marketplace**.
+This integration is installed through HACS as a custom repository.
 
-1. Open **Settings -> Marketplace**.
-2. In the upper-right corner, select **Add from link**.
-3. Under **GitHub link**, enter `https://github.com/xmikedanielsx/unifi-doorbell-live` or `xmikedanielsx/unifi-doorbell-live`.
-4. Select **Add**. If Marketplace asks for a type, choose **Integration**.
-5. Connect GitHub with the device code if prompted.
-6. Open the repository page and select **Install**.
-7. Restart Home Assistant if prompted.
+1. In HACS, open **Integrations**.
+2. Use the three-dot menu and choose **Custom repositories**.
+3. Add `xmikedanielsx/unifi-doorbell-live` with category **Integration**.
+4. Open **Frontend** (or **Dashboard**) and add `xmikedanielsx/unifi-doorbell-live-card` with category **Dashboard/Plugin**.
+5. Install both repositories.
+6. Restart Home Assistant if prompted.
 
-This repository contains the integration. The Lovelace card is a separate Marketplace repository: `xmikedanielsx/unifi-doorbell-live-card`. Add it the same way and choose **Dashboard**/**Plugin** if Marketplace asks for a type.
-
-## Older Home Assistant with HACS
-
-1. In HACS, add `xmikedanielsx/unifi-doorbell-live` as a custom **Integration** repository.
-2. Add `xmikedanielsx/unifi-doorbell-live-card` as a custom **Dashboard** repository.
-3. Install both repositories.
-4. Restart Home Assistant if prompted.
+Newer Home Assistant versions may call HACS **Settings -> Marketplace** and offer **Add from link**. The same two repository URLs apply.
 
 ## Manual install
 
@@ -27,8 +19,9 @@ Copy the folders:
 
 ```text
 custom_components/doorbell_live/  -> /config/custom_components/doorbell_live/
-www/community/doorbell-live/      -> /config/www/community/doorbell-live/
 ```
+
+The card lives in the separate repository `xmikedanielsx/unifi-doorbell-live-card`. Copy its JavaScript file into `/config/www/community/unifi-doorbell-live-card/`.
 
 Restart Home Assistant.
 
@@ -45,7 +38,7 @@ Type: `JavaScript module`.
 Older HACS installs may also use:
 
 ```text
-/hacsfiles/doorbell-live/doorbell-live-card.js
+/hacsfiles/unifi-doorbell-live-card/doorbell-live-card.js
 ```
 
 ## Configure
@@ -55,7 +48,9 @@ Either:
 - use **Settings -> Devices & services -> Add integration -> Doorbell Live**, or
 - copy `sample/doorbell_live.yaml` to `/config/doorbell_live.yaml` and edit it.
 
-The YAML file is imported on Home Assistant startup.
+The YAML file is imported on Home Assistant startup. The default `unifi_mode` is `simple`, which reuses your existing Home Assistant UniFi Protect integration. Choose `standalone` only if you want to supply the console URL, camera ID, and API key yourself.
+
+If you already have a Doorbell Live config entry created by an older release, edit it in the UI and set **UniFi connection mode** to **Simple**, or delete the config entry so the updated YAML file is imported again.
 
 ## Add the dashboard
 

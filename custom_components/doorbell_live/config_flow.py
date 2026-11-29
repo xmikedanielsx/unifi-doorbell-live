@@ -24,6 +24,7 @@ from .const import (
     CONF_UNIFI_API_KEY_SECRET,
     CONF_UNIFI_CAMERA_ID,
     CONF_UNIFI_CONSOLE_URL,
+    CONF_UNIFI_MODE,
     CONF_VERIFY_SSL,
     DEFAULT_DASHBOARD_PATH,
     DEFAULT_MUTED,
@@ -34,7 +35,10 @@ from .const import (
     DEFAULT_VERIFY_SSL,
     DOMAIN,
     MODES,
+    UNIFI_MODES,
+    UNIFI_MODE_STANDALONE,
 )
+from .unifi_mode import normalize_unifi_mode
 
 
 def _targets_to_text(value: Any) -> str:
@@ -56,6 +60,18 @@ def _schema(defaults: dict[str, Any]) -> vol.Schema:
                     options=MODES,
                     mode=selector.SelectSelectorMode.DROPDOWN,
                     translation_key="mode",
+                )
+            ),
+            vol.Optional(
+                CONF_UNIFI_MODE,
+                default=normalize_unifi_mode(
+                    defaults.get(CONF_UNIFI_MODE), defaults
+                ),
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=UNIFI_MODES,
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                    translation_key="unifi_mode",
                 )
             ),
             vol.Optional(
@@ -131,7 +147,24 @@ def _clean_user_input(data: dict[str, Any]) -> dict[str, Any]:
 
     if CONF_AUTO_OPEN_TARGETS in cleaned:
         cleaned[CONF_AUTO_OPEN_TARGETS] = _text_to_targets(cleaned[CONF_AUTO_OPEN_TARGETS])
+    cleaned[CONF_UNIFI_MODE] = normalize_unifi_mode(
+        cleaned.get(CONF_UNIFI_MODE), cleaned
+    )
     return cleaned
+
+
+def _validate_input(data: dict[str, Any]) -> dict[str, str]:
+    errors: dict[str, str] = {}
+    if normalize_unifi_mode(data.get(CONF_UNIFI_MODE), data) != UNIFI_MODE_STANDALONE:
+        return errors
+    if not str(data.get(CONF_UNIFI_CONSOLE_URL) or "").strip():
+        errors[CONF_UNIFI_CONSOLE_URL] = "required_for_standalone"
+    if not (
+        str(data.get(CONF_UNIFI_API_KEY) or "").strip()
+        or str(data.get(CONF_UNIFI_API_KEY_SECRET) or "").strip()
+    ):
+        errors[CONF_UNIFI_API_KEY] = "required_for_standalone"
+    return errors
 
 
 class DoorbellLiveConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -144,6 +177,11 @@ class DoorbellLiveConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     ) -> config_entries.FlowResult:
         if user_input is not None:
             data = _clean_user_input(user_input)
+            errors = _validate_input(data)
+            if errors:
+                return self.async_show_form(
+                    step_id="user", data_schema=_schema(data), errors=errors
+                )
             camera_entity = data.get(CONF_CAMERA_ENTITY, "")
             if camera_entity:
                 await self.async_set_unique_id(camera_entity)
@@ -186,7 +224,13 @@ class DoorbellLiveOptionsFlow(config_entries.OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.FlowResult:
         if user_input is not None:
-            return self.async_create_entry(title="", data=_clean_user_input(user_input))
+            data = _clean_user_input(user_input)
+            errors = _validate_input(data)
+            if errors:
+                return self.async_show_form(
+                    step_id="init", data_schema=_schema(data), errors=errors
+                )
+            return self.async_create_entry(title="", data=data)
 
         defaults = {**self.config_entry.data, **self.config_entry.options}
         return self.async_show_form(step_id="init", data_schema=_schema(defaults))

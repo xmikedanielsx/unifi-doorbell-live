@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- Added `unifi_mode: simple` (default) to reuse the configured Home Assistant UniFi Protect integration.
+- Simple mode discovers the console host, stored API key, and camera ID from HA; no console URL or API key is required in Doorbell Live.
+- Kept `unifi_mode: standalone` for explicit console URL, camera ID, and API key.
+- Legacy configs that contain standalone credentials are inferred as standalone automatically.
+- Added config-flow and YAML support for the new mode, plus updated HACS documentation.
+
 ## 1.0.0
 
 - Initial Home Assistant integration and Lovelace card.

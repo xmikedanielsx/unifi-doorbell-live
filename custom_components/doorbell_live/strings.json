@@ -6,22 +6,26 @@
         "description": "Configure the HA-hosted doorbell dashboard, stream, and talkback bridge.",
         "data": {
           "name": "Name",
-          "mode": "Mode",
+          "mode": "URL mode",
+          "unifi_mode": "UniFi connection mode",
           "camera_entity": "Camera entity",
           "dashboard_path": "Dashboard path",
           "external_base_url": "External base URL",
-          "unifi_console_url": "UniFi console URL",
-          "unifi_camera_id": "UniFi camera ID",
-          "unifi_api_key": "UniFi API key",
-          "unifi_api_key_secret": "UniFi API key secret name",
+          "unifi_console_url": "UniFi console URL (standalone only)",
+          "unifi_camera_id": "UniFi camera ID override",
+          "unifi_api_key": "UniFi API key (standalone only)",
+          "unifi_api_key_secret": "UniFi API key secret name (standalone only)",
           "talkback_enabled": "Enable talkback",
           "auto_open_targets": "Auto-open targets (comma separated client IDs)",
           "ffmpeg_path": "ffmpeg path",
-          "verify_ssl": "Verify UniFi SSL certificate",
+          "verify_ssl": "Verify UniFi SSL certificate (standalone only)",
           "default_muted": "Start camera muted",
           "show_meters": "Show audio and mic meters"
         }
       }
+    },
+    "error": {
+      "required_for_standalone": "This field is required in standalone mode."
     },
     "abort": {
       "already_configured": "This camera is already configured."
@@ -33,22 +37,26 @@
         "title": "Doorbell Live options",
         "data": {
           "name": "Name",
-          "mode": "Mode",
+          "mode": "URL mode",
+          "unifi_mode": "UniFi connection mode",
           "camera_entity": "Camera entity",
           "dashboard_path": "Dashboard path",
           "external_base_url": "External base URL",
-          "unifi_console_url": "UniFi console URL",
-          "unifi_camera_id": "UniFi camera ID",
-          "unifi_api_key": "UniFi API key",
-          "unifi_api_key_secret": "UniFi API key secret name",
+          "unifi_console_url": "UniFi console URL (standalone only)",
+          "unifi_camera_id": "UniFi camera ID override",
+          "unifi_api_key": "UniFi API key (standalone only)",
+          "unifi_api_key_secret": "UniFi API key secret name (standalone only)",
           "talkback_enabled": "Enable talkback",
           "auto_open_targets": "Auto-open targets (comma separated client IDs)",
           "ffmpeg_path": "ffmpeg path",
-          "verify_ssl": "Verify UniFi SSL certificate",
+          "verify_ssl": "Verify UniFi SSL certificate (standalone only)",
           "default_muted": "Start camera muted",
           "show_meters": "Show audio and mic meters"
         }
       }
+    },
+    "error": {
+      "required_for_standalone": "This field is required in standalone mode."
     }
   },
   "selector": {
@@ -58,6 +66,12 @@
         "local": "Local",
         "proxied": "Public proxied URL",
         "cloud": "Home Assistant Cloud"
+      }
+    },
+    "unifi_mode": {
+      "options": {
+        "simple": "Simple (use Home Assistant UniFi Protect integration)",
+        "standalone": "Standalone (explicit console URL and API key)"
       }
     }
   }

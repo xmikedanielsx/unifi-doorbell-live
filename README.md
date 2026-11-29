@@ -9,9 +9,9 @@ A Home Assistant custom integration and Lovelace card for a HA-hosted doorbell d
 - doorbell modal at roughly `80vw x 80vh`,
 - notification deep links such as `/dashboard-doorbell?doorbell=1`,
 - explicit auto-open target allowlist,
-- local, public proxied, and HA Cloud modes.
-
-[![Open in Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=xmikedanielsx&repository=unifi-doorbell-live&category=integration)
+- **simple mode** that reuses the existing Home Assistant UniFi Protect integration,
+- standalone mode with explicit console URL, camera ID, and API key,
+- local, public proxied, and HA Cloud URL modes.
 
 No public stream URL is created. No token is placed in the dashboard URL. Everything runs through Home Assistant authentication.
 
@@ -32,21 +32,21 @@ Browser mic
   -> UniFi Protect talkback RTP session
 ```
 
+## Install with HACS
 
+1. In HACS, add `xmikedanielsx/unifi-doorbell-live` as a custom **Integration** repository.
+2. Add `xmikedanielsx/unifi-doorbell-live-card` as a custom **Dashboard/Plugin** repository.
+3. Install both repositories.
+4. Restart Home Assistant if prompted.
+5. Add `/local/community/unifi-doorbell-live-card/doorbell-live-card.js` as a **JavaScript module** resource.
+6. Create `/config/doorbell_live.yaml` from [sample/doorbell_live.yaml](sample/doorbell_live.yaml), or configure the integration from **Settings -> Devices & services**.
+7. Add [dashboards/doorbell.yaml](dashboards/doorbell.yaml) as a dashboard with path `dashboard-doorbell`.
 
-## Install
-
-See [docs/INSTALL.md](docs/INSTALL.md).
-
-Short version:
-
-1. Install the custom integration from Marketplace/HACS or copy `custom_components/doorbell_live`.
-2. Add the card repository [unifi-doorbell-live-card](https://github.com/xmikedanielsx/unifi-doorbell-live-card) as a Marketplace dashboard/plugin repository, or copy `www/community/doorbell-live` manually.
-3. Add `/local/community/unifi-doorbell-live-card/doorbell-live-card.js` as a JavaScript module resource.
-4. Create `/config/doorbell_live.yaml` from [sample/doorbell_live.yaml](sample/doorbell_live.yaml), or configure the integration from **Settings -> Devices & services**.
-5. Add [dashboards/doorbell.yaml](dashboards/doorbell.yaml) as a dashboard with path `dashboard-doorbell`.
+See [docs/INSTALL.md](docs/INSTALL.md) for details.
 
 ## Modes
+
+`mode` controls URL presentation:
 
 | Mode | Meaning |
 | --- | --- |
@@ -55,29 +55,47 @@ Short version:
 | `cloud` | Nabu Casa / Home Assistant Cloud external URL. |
 | `auto` | Use relative URLs in the browser and `external_base_url` for notifications. Good default. |
 
+`unifi_mode` controls how talkback reaches UniFi Protect:
+
+| Mode | Meaning |
+| --- | --- |
+| `simple` | Recommended. Reuses the configured Home Assistant UniFi Protect integration, including its discovered console host and stored API key. |
+| `standalone` | You explicitly provide console URL, camera ID, and API key. |
+
+The camera ID is discovered from the UniFi camera entity registry in simple mode. `unifi_camera_id` remains available as an override.
+
 ## Config file
 
 The integration reads `/config/doorbell_live.yaml` at startup and imports it as a config entry if one does not already exist.
 
 ```yaml
-mode: proxied
+mode: auto
+unifi_mode: simple
 camera_entity: camera.front_door_high
 dashboard_path: /dashboard-doorbell
 external_base_url: https://ha.example.com
 
-unifi_console_url: !secret unifi_console_url
-unifi_camera_id: !secret unifi_camera_id
-unifi_api_key_secret: unifi_protect_api
-
 talkback_enabled: true
-verify_ssl: false
 
 auto_open_targets:
   - kitchen-tablet
   - entry-tablet
+
+default_muted: true
+show_meters: true
 ```
 
-You can also configure everything from the UI. Use secrets in YAML for anything sensitive.
+Standalone mode example:
+
+```yaml
+unifi_mode: standalone
+unifi_console_url: !secret unifi_console_url
+unifi_camera_id: !secret unifi_camera_id
+unifi_api_key_secret: unifi_protect_api
+verify_ssl: false
+```
+
+You can also configure everything from the UI. Use secrets in YAML for anything sensitive. See [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
 
 ## Auto-open targets
 
@@ -115,13 +133,11 @@ A full `https://...` URL may open an external browser instead of the Companion A
 Talkback requires:
 
 - `talkback_enabled: true`,
-- UniFi console URL reachable from the HA host,
-- UniFi API key with Protect camera access,
-- UniFi camera ID,
+- simple mode with a loaded HA UniFi Protect integration, or standalone mode with console URL, API key, and camera ID,
 - `ffmpeg` available in the HA environment,
 - HTTPS for microphone access except on localhost.
 
-See [docs/TALKBACK.md](docs/TALKBACK.md).
+See [docs/TALKBACK.md](docs/TALKBACK.md) for API key details.
 
 ## Security
 

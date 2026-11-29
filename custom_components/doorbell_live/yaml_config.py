@@ -24,6 +24,7 @@ from .const import (
     CONF_UNIFI_API_KEY_SECRET,
     CONF_UNIFI_CAMERA_ID,
     CONF_UNIFI_CONSOLE_URL,
+    CONF_UNIFI_MODE,
     CONF_VERIFY_SSL,
     DEFAULT_DASHBOARD_PATH,
     DEFAULT_MUTED,
@@ -33,7 +34,9 @@ from .const import (
     DEFAULT_TALKBACK_ENABLED,
     DEFAULT_VERIFY_SSL,
     MODES,
+    UNIFI_MODES,
 )
+from .unifi_mode import normalize_unifi_mode
 
 YAML_FILE = "doorbell_live.yaml"
 
@@ -59,6 +62,7 @@ CONFIG_SCHEMA = vol.Schema(
         vol.Exclusive(CONF_UNIFI_API_KEY, "api_key"): str,
         vol.Exclusive(CONF_UNIFI_API_KEY_SECRET, "api_key"): str,
         vol.Optional(CONF_UNIFI_CAMERA_ID): str,
+        vol.Optional(CONF_UNIFI_MODE): vol.In(UNIFI_MODES),
         vol.Optional(CONF_TALKBACK_ENABLED, default=DEFAULT_TALKBACK_ENABLED): bool,
         vol.Optional(CONF_AUTO_OPEN_TARGETS, default=[]): _as_list,
         vol.Optional(CONF_FFMPEG_PATH): str,
@@ -110,4 +114,8 @@ def load_standalone_config(hass: HomeAssistant) -> dict[str, Any]:
     raw_config = _load_yaml_file(Path(hass.config.path(YAML_FILE)), loader)
     if not raw_config:
         return {}
-    return dict(CONFIG_SCHEMA(raw_config))
+    result = dict(CONFIG_SCHEMA(raw_config))
+    result[CONF_UNIFI_MODE] = normalize_unifi_mode(
+        result.get(CONF_UNIFI_MODE), result
+    )
+    return result

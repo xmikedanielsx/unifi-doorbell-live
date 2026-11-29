@@ -27,6 +27,7 @@ from .const import (
     CONF_UNIFI_API_KEY_SECRET,
     CONF_UNIFI_CAMERA_ID,
     CONF_UNIFI_CONSOLE_URL,
+    CONF_UNIFI_MODE,
     CONF_VERIFY_SSL,
     DATA_CLIENTS,
     DEFAULT_DASHBOARD_PATH,
@@ -38,9 +39,16 @@ from .const import (
     EVENT_UNIFI_DOORBELL,
     EVENT_TALK_STATE,
     SECRET_PREFIX,
+    UNIFI_MODE_SIMPLE,
+    UNIFI_MODE_STANDALONE,
 )
 from .talkback import TalkbackSession
-from .unifi import UniFiTalkbackError, async_create_talkback_session
+from .unifi import (
+    UniFiTalkbackError,
+    async_create_talkback_session,
+    async_create_talkback_session_from_integration,
+)
+from .unifi_mode import normalize_unifi_mode
 
 
 class DoorbellLiveError(Exception):
@@ -100,6 +108,10 @@ class DoorbellLiveManager:
         return str(self.config.get(CONF_MODE) or DEFAULT_MODE)
 
     @property
+    def unifi_mode(self) -> str:
+        return normalize_unifi_mode(self.config.get(CONF_UNIFI_MODE), self.config)
+
+    @property
     def auto_open_targets(self) -> list[str]:
         value = self.config.get(CONF_AUTO_OPEN_TARGETS) or []
         if isinstance(value, str):
@@ -118,6 +130,7 @@ class DoorbellLiveManager:
             "entry_id": self.entry.entry_id,
             "name": self.config.get("name", "Doorbell Live"),
             "mode": self.mode,
+            "unifi_mode": self.unifi_mode,
             "camera_entity": self.camera_entity,
             "dashboard_path": self.dashboard_path,
             "external_base_url": self.external_base_url,
@@ -186,20 +199,30 @@ class DoorbellLiveManager:
         if not self.talkback_enabled:
             raise DoorbellLiveError("Talkback is disabled in the integration options")
 
-        console_url = str(self.config.get(CONF_UNIFI_CONSOLE_URL) or "").strip()
         camera_id = str(self.config.get(CONF_UNIFI_CAMERA_ID) or "").strip()
-        api_key = self._api_key()
-        verify_ssl = bool(self.config.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL))
         ffmpeg_path = str(self.config.get(CONF_FFMPEG_PATH) or "").strip() or None
 
         try:
-            info = await async_create_talkback_session(
-                self.hass,
-                console_url=console_url,
-                camera_id=camera_id,
-                api_key=api_key,
-                verify_ssl=verify_ssl,
-            )
+            if self.unifi_mode == UNIFI_MODE_SIMPLE:
+                info = await async_create_talkback_session_from_integration(
+                    self.hass,
+                    camera_entity=self.camera_entity,
+                    camera_id=camera_id,
+                )
+            elif self.unifi_mode == UNIFI_MODE_STANDALONE:
+                info = await async_create_talkback_session(
+                    self.hass,
+                    console_url=str(
+                        self.config.get(CONF_UNIFI_CONSOLE_URL) or ""
+                    ).strip(),
+                    camera_id=camera_id,
+                    api_key=self._api_key(),
+                    verify_ssl=bool(
+                        self.config.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL)
+                    ),
+                )
+            else:  # pragma: no cover - normalize_unifi_mode prevents this
+                raise UniFiTalkbackError(f"Unknown UniFi mode: {self.unifi_mode}")
         except UniFiTalkbackError as err:
             raise DoorbellLiveError(str(err)) from err
 

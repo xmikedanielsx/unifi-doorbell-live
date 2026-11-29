@@ -1,9 +1,14 @@
 # Copy to /config/doorbell_live.yaml
 # Use !secret for anything sensitive. Values are resolved from /config/secrets.yaml.
 
-mode: proxied
+# URL presentation mode, not the UniFi connection mode.
+mode: auto
 name: Front Door
 camera_entity: camera.front_door_high
+
+# Simple mode reuses the configured Home Assistant UniFi Protect integration.
+# No console URL or API key is needed here.
+unifi_mode: simple
 
 # Relative dashboard path. The card adds ?doorbell=1 for notification deep links.
 dashboard_path: /dashboard-doorbell
@@ -11,13 +16,14 @@ dashboard_path: /dashboard-doorbell
 # Required for notification URLs.
 external_base_url: https://ha.example.com
 
-# UniFi Protect console as seen from the Home Assistant host.
-unifi_console_url: !secret unifi_console_url
-unifi_camera_id: !secret unifi_camera_id
-unifi_api_key_secret: unifi_protect_api
-
 talkback_enabled: true
-verify_ssl: false
+
+# Standalone mode only. Uncomment these if you are not using the HA integration:
+# unifi_mode: standalone
+# unifi_console_url: !secret unifi_console_url
+# unifi_camera_id: !secret unifi_camera_id
+# unifi_api_key_secret: unifi_protect_api
+# verify_ssl: false
 
 # Client IDs registered by the card. Add only devices that should auto-pop.
 auto_open_targets:

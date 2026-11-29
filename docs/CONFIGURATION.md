@@ -1,6 +1,11 @@
 # Configuration
 
-## Modes
+There are two independent mode settings:
+
+- `mode` controls how URLs are presented to the browser and in notifications.
+- `unifi_mode` controls how Doorbell Live reaches UniFi Protect for talkback.
+
+## URL modes
 
 ```yaml
 mode: auto
@@ -15,10 +20,51 @@ mode: auto
 
 `mode` is descriptive and is exposed to the card. All API work still happens inside Home Assistant.
 
+## Unifi connection modes
+
+```yaml
+unifi_mode: simple
+```
+
+| Mode | Use when |
+| --- | --- |
+| `simple` | Recommended. The Home Assistant UniFi Protect integration is already configured. Doorbell Live reuses its discovered console host, stored API key, and camera list. |
+| `standalone` | You want to supply the console URL, camera ID, and API key yourself. |
+
+### Simple mode
+
+Requirements:
+
+- the Home Assistant **UniFi Protect** integration is set up and loaded,
+- the camera entity in `camera_entity` belongs to that integration, or a single UniFi camera exists,
+- talkback is enabled.
+
+The console URL is detected from the loaded HA integration. The camera ID is derived from the UniFi camera entity's registry `unique_id` (normally `{mac}_{channel}`) and matched against the integration's camera list. You can override discovery with:
+
+```yaml
+unifi_camera_id: !secret unifi_camera_id
+```
+
+You do **not** need `unifi_console_url`, `unifi_api_key`, `unifi_api_key_secret`, or `verify_ssl` in simple mode. Those values, if present, are ignored.
+
+### Standalone mode
+
+```yaml
+unifi_mode: standalone
+unifi_console_url: !secret unifi_console_url
+unifi_camera_id: !secret unifi_camera_id
+unifi_api_key_secret: unifi_protect_api
+talkback_enabled: true
+verify_ssl: false
+```
+
+The console URL must be reachable from the HA host. In the UI config flow you may paste the API key directly into `unifi_api_key`, but YAML plus `!secret` is preferred.
+
 ## Main options
 
 ```yaml
-mode: proxied
+mode: auto
+unifi_mode: simple
 name: Front Door
 camera_entity: camera.front_door_high
 dashboard_path: /dashboard-doorbell
@@ -28,18 +74,6 @@ external_base_url: https://ha.example.com
 - `camera_entity`: HA camera entity used by the card.
 - `dashboard_path`: relative HA dashboard path.
 - `external_base_url`: used by automation notifications. Do not put tokens in it.
-
-## UniFi talkback
-
-```yaml
-unifi_console_url: !secret unifi_console_url
-unifi_camera_id: !secret unifi_camera_id
-unifi_api_key_secret: unifi_protect_api
-talkback_enabled: true
-verify_ssl: false
-```
-
-If you use the UI config flow, you may paste the API key directly into `unifi_api_key`, but YAML plus `!secret` is preferred.
 
 ## Auto-open targets
 

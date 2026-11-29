@@ -3,7 +3,7 @@
 DOMAIN = "doorbell_live"
 TITLE = "UniFi Protect Doorbell Live"
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 EVENT_UNIFI_DOORBELL = "doorbell_live_unifi_doorbell"
 EVENT_TALK_STATE = "doorbell_live_talk_state"
@@ -19,6 +19,7 @@ CONF_UNIFI_CONSOLE_URL = "unifi_console_url"
 CONF_UNIFI_API_KEY = "unifi_api_key"
 CONF_UNIFI_API_KEY_SECRET = "unifi_api_key_secret"
 CONF_UNIFI_CAMERA_ID = "unifi_camera_id"
+CONF_UNIFI_MODE = "unifi_mode"
 CONF_TALKBACK_ENABLED = "talkback_enabled"
 CONF_AUTO_OPEN_TARGETS = "auto_open_targets"
 CONF_FFMPEG_PATH = "ffmpeg_path"
@@ -32,7 +33,16 @@ MODE_CLOUD = "cloud"
 MODE_AUTO = "auto"
 MODES = [MODE_LOCAL, MODE_PROXIED, MODE_CLOUD, MODE_AUTO]
 
+UNIFI_MODE_SIMPLE = "simple"
+UNIFI_MODE_STANDALONE = "standalone"
+UNIFI_MODES = [UNIFI_MODE_SIMPLE, UNIFI_MODE_STANDALONE]
+UNIFI_MODE_ALIASES = {
+    "integration": UNIFI_MODE_SIMPLE,
+    "ha": UNIFI_MODE_SIMPLE,
+}
+
 DEFAULT_MODE = MODE_AUTO
+DEFAULT_UNIFI_MODE = UNIFI_MODE_SIMPLE
 DEFAULT_NAME = TITLE
 DEFAULT_DASHBOARD_PATH = "/dashboard-doorbell"
 DEFAULT_TALKBACK_ENABLED = True
