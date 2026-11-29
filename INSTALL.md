@@ -254,6 +254,9 @@ A card can only auto-open from an event when its dashboard is loaded. Create one
 
 If a tablet normally sits on a different dashboard, install Browser Mod and register that browser once. In current Browser Mod versions the **Register** switch in `/browser-mod` is admin-only. If the tablet signs in with a non-admin user, open the Browser Mod integration settings as an admin, turn on **Auto-register**, reload the tablet's browser once, then turn Auto-register off again. Alternatively, temporarily sign in as admin on the tablet, enable **Register**, and sign back in with the normal user. Use a Browser Mod automation on `doorbell_live.unifi_protect_doorbell` to navigate the registered browser to `/unifi-doorbells/live?doorbell=1&auto_return=1`. The card README has the full automation YAML. The no-interaction timeout returns the browser to the dashboard it came from, so the tablet does not have to stay on the doorbell page.
 
+Home Assistant only lets admin users subscribe to custom events. A non-admin tablet cannot auto-open directly from a card sitting on its current dashboard, but this Browser Mod URL push still works because the URL arguments open the matching card's modal without an event subscription.
+
+
 ---
 
 ## Step 6 — Set up sounds
