@@ -15,6 +15,7 @@ from .const import (
     CONF_ALERT_SPEAKERS,
     CONF_ALERT_VOLUME,
     CONF_AUTO_OPEN_TARGETS,
+    CONF_AUTO_OPEN_RETURN_SECONDS,
     CONF_CAMERA_ENTITY,
     CONF_DASHBOARD_PATH,
     CONF_DEFAULT_MUTED,
@@ -55,12 +56,14 @@ from .const import (
     DEFAULT_NOTIFY_TITLE,
     DEFAULT_ALERT_ENABLED,
     DEFAULT_ALERT_VOLUME,
+    DEFAULT_AUTO_OPEN_RETURN_SECONDS,
     DEFAULT_TARGET_SOUND_ENABLED,
     DEFAULT_TARGET_SOUND_VOLUME,
     DEFAULT_TALKBACK_ENABLED,
     DEFAULT_VERIFY_SSL,
     MODES,
     UNIFI_MODES,
+    normalize_auto_open_return_seconds,
     normalize_notify_services,
 )
 from .unifi_mode import normalize_unifi_mode
@@ -93,6 +96,10 @@ CONFIG_SCHEMA = vol.Schema(
         vol.Optional(CONF_UNIFI_MODE): vol.In(UNIFI_MODES),
         vol.Optional(CONF_TALKBACK_ENABLED, default=DEFAULT_TALKBACK_ENABLED): bool,
         vol.Optional(CONF_AUTO_OPEN_TARGETS, default=[]): _as_list,
+        vol.Optional(
+            CONF_AUTO_OPEN_RETURN_SECONDS,
+            default=DEFAULT_AUTO_OPEN_RETURN_SECONDS,
+        ): normalize_auto_open_return_seconds,
         vol.Optional(CONF_FFMPEG_PATH): str,
         vol.Optional(CONF_VERIFY_SSL, default=DEFAULT_VERIFY_SSL): bool,
         vol.Optional(CONF_DEFAULT_MUTED, default=DEFAULT_MUTED): bool,

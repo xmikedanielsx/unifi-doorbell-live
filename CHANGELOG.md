@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.2
+
+- Added `auto_open_return_seconds` (default 30). An allowlisted auto-open target that is not touched before the timeout closes the modal and returns to the page it came from.
+- Any interaction cancels only the timeout; closing an auto-opened modal still returns to the previous page.
+- The new option is available in setup/options and YAML, and is sent to browser cards with each doorbell event.
+
 ## 1.2.1
 
 - Speaker alerts now use Music Assistant announcements when the target is a Music Assistant player. The current song and its position are preserved, and the original music volume is restored after the alert.

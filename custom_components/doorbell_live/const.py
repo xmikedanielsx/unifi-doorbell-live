@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 DOMAIN = "doorbell_live"
 TITLE = "UniFi Protect Doorbell Live"
 
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 
 EVENT_UNIFI_DOORBELL = "doorbell_live_unifi_doorbell"
 EVENT_TALK_STATE = "doorbell_live_talk_state"
@@ -26,6 +27,7 @@ CONF_UNIFI_CAMERA_ID = "unifi_camera_id"
 CONF_UNIFI_MODE = "unifi_mode"
 CONF_TALKBACK_ENABLED = "talkback_enabled"
 CONF_AUTO_OPEN_TARGETS = "auto_open_targets"
+CONF_AUTO_OPEN_RETURN_SECONDS = "auto_open_return_seconds"
 CONF_FFMPEG_PATH = "ffmpeg_path"
 CONF_VERIFY_SSL = "verify_ssl"
 CONF_DEFAULT_MUTED = "default_muted"
@@ -79,6 +81,8 @@ DEFAULT_DASHBOARD_PATH = "/doorbell-main"
 DEFAULT_TALKBACK_ENABLED = True
 DEFAULT_VERIFY_SSL = True
 DEFAULT_MUTED = True
+DEFAULT_AUTO_OPEN_RETURN_SECONDS = 30
+MAX_AUTO_OPEN_RETURN_SECONDS = 600
 
 DEFAULT_NOTIFY_ENABLED = False
 DEFAULT_NOTIFY_TITLE = "Someone is at the door"
@@ -106,6 +110,20 @@ WS_TALK_CHUNK = "doorbell_live/talk_chunk"
 WS_TALK_STOP = "doorbell_live/talk_stop"
 
 SECRET_PREFIX = "!secret "
+
+
+def normalize_auto_open_return_seconds(value: Any) -> int:
+    """Normalize the no-interaction auto-open return delay in seconds.
+
+    Zero keeps the modal open until the user closes it.
+    """
+    try:
+        seconds = float(value)
+    except (TypeError, ValueError):
+        return DEFAULT_AUTO_OPEN_RETURN_SECONDS
+    if not math.isfinite(seconds):
+        return DEFAULT_AUTO_OPEN_RETURN_SECONDS
+    return int(min(MAX_AUTO_OPEN_RETURN_SECONDS, max(0, round(seconds))))
 
 
 def normalize_notify_service(value: Any) -> str:

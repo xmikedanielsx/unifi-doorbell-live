@@ -23,6 +23,7 @@ from .const import (
     CONF_ALERT_SPEAKERS,
     CONF_ALERT_VOLUME,
     CONF_AUTO_OPEN_TARGETS,
+    CONF_AUTO_OPEN_RETURN_SECONDS,
     CONF_CAMERA_ENTITY,
     CONF_DASHBOARD_PATH,
     CONF_DEFAULT_MUTED,
@@ -49,6 +50,7 @@ from .const import (
     CONF_UNIFI_MODE,
     CONF_VERIFY_SSL,
     DATA_CLIENTS,
+    DEFAULT_AUTO_OPEN_RETURN_SECONDS,
     DEFAULT_DASHBOARD_PATH,
     DEFAULT_MUTED,
     DEFAULT_MODE,
@@ -71,6 +73,7 @@ from .const import (
     SECRET_PREFIX,
     UNIFI_MODE_SIMPLE,
     UNIFI_MODE_STANDALONE,
+    normalize_auto_open_return_seconds,
     normalize_entity_ids,
     normalize_notify_services,
 )
@@ -153,6 +156,14 @@ class DoorbellLiveManager:
         if isinstance(value, (list, tuple, set)):
             return [str(item).strip() for item in value if str(item).strip()]
         return []
+
+    @property
+    def auto_open_return_seconds(self) -> int:
+        return normalize_auto_open_return_seconds(
+            self.config.get(
+                CONF_AUTO_OPEN_RETURN_SECONDS, DEFAULT_AUTO_OPEN_RETURN_SECONDS
+            )
+        )
 
     @property
     def talkback_enabled(self) -> bool:
@@ -261,6 +272,7 @@ class DoorbellLiveManager:
             "external_base_url": self.external_base_url,
             "talkback_enabled": self.talkback_enabled,
             "auto_open_targets": self.auto_open_targets,
+            "auto_open_return_seconds": self.auto_open_return_seconds,
             "default_muted": bool(self.config.get(CONF_DEFAULT_MUTED, DEFAULT_MUTED)),
         }
 
@@ -447,6 +459,7 @@ class DoorbellLiveManager:
             "dashboard_path": self.dashboard_path,
             "external_base_url": self.external_base_url,
             "targets": event_targets,
+            "auto_open_return_seconds": self.auto_open_return_seconds,
             "source": source,
             "target_sound_url": target_sound_url,
             "target_sound_volume": target_sound_volume,

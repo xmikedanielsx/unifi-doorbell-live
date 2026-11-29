@@ -99,6 +99,7 @@ Use this if you already have the Home Assistant UniFi Protect integration config
    - **External base URL**: your public Home Assistant URL, for example `https://ha.example.com`
    - **Talkback enabled**: on
    - **Auto-open targets**: leave blank for now
+   - **Auto-open return delay (seconds)**: `30` is a good default. Set `0` to disable the automatic timeout; closing the modal still returns to the previous page.
    - **Default muted**: on
 6. Optional: upload an MP3 for **Target sound** and/or **Speaker alerts**. See Step 7.
 7. Submit.
@@ -139,6 +140,7 @@ default_muted: true
 
 auto_open_targets:
   - doorbell-browser
+auto_open_return_seconds: 30
 ```
 
 #### Standalone mode example
@@ -162,6 +164,7 @@ verify_ssl: false
 
 auto_open_targets:
   - doorbell-browser
+auto_open_return_seconds: 30
 ```
 
 Then add these to `/config/secrets.yaml`:
@@ -200,6 +203,8 @@ title: Front Door
 target_id: doorbell-browser
 target_name: Main doorbell browser
 default_muted: true
+# Optional per-device override; 0 disables the timeout, close still returns.
+auto_open_return_seconds: 30
 ```
 
 Use the same `camera_entity` you used in the integration config.
@@ -215,6 +220,7 @@ camera_entity: camera.front_door
 title: Front Door
 target_id: doorbell-browser
 default_muted: true
+auto_open_return_seconds: 30
 ```
 
 To find entry IDs, call `doorbell_live.list_doorbells` in **Developer Tools → Actions**.
@@ -236,8 +242,9 @@ To see the registered IDs:
 
 3. Copy the ID for each device.
 4. Add those IDs to **Auto-open targets** in the integration options (comma-separated or one per line), or to `auto_open_targets` in YAML.
+5. Choose the **Auto-open return delay** in the integration options, or `auto_open_return_seconds` in YAML. The default is 30 seconds; `0` disables the automatic timeout.
 
-Only listed devices auto-open. A notification tap still opens the dashboard on the device that tapped it.
+When an allowlisted device auto-opens and nobody touches the screen before the delay expires, the card closes the modal and returns to the page that was open before the doorbell event. Any tap, key press, or scroll keeps the modal open, but closing it still returns to that previous page. A notification tap still opens the dashboard on the device that tapped it and is not timed.
 
 ---
 
@@ -330,4 +337,5 @@ The action fires the HA event first, then sends the configured notification and 
 5. Move the mouse or tap the video to show the fading controls.
 6. In **Developer Tools → Actions**, call `doorbell_live.unifi_protect_doorbell`. The configured notification should arrive; tap it and the modal should open.
 7. If sounds are enabled, the allowlisted browser should play the target MP3 and the selected speakers should play the alert MP3.
-8. Turn the **Doorbell notifications**, **Doorbell target sound**, and **Doorbell speaker alerts** switches off one at a time and call the action again. Each disabled feature should stop while auto-open stays unchanged.
+8. On an allowlisted tablet, call the action again and do not touch the screen. After the configured auto-open return delay, the modal should close and return to the previous page. Repeat once and tap the video or a control; the modal should stay open.
+9. Turn the **Doorbell notifications**, **Doorbell target sound**, and **Doorbell speaker alerts** switches off one at a time and call the action again. Each disabled feature should stop while auto-open stays unchanged.

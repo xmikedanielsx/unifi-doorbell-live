@@ -24,6 +24,7 @@ from .const import (
     CONF_ALERT_SPEAKERS,
     CONF_ALERT_VOLUME,
     CONF_AUTO_OPEN_TARGETS,
+    CONF_AUTO_OPEN_RETURN_SECONDS,
     CONF_CAMERA_ENTITY,
     CONF_DASHBOARD_PATH,
     CONF_DEFAULT_MUTED,
@@ -53,6 +54,7 @@ from .const import (
     CONF_VERIFY_SSL,
     DEFAULT_ALERT_ENABLED,
     DEFAULT_ALERT_VOLUME,
+    DEFAULT_AUTO_OPEN_RETURN_SECONDS,
     DEFAULT_DASHBOARD_PATH,
     DEFAULT_MUTED,
     DEFAULT_MODE,
@@ -70,9 +72,11 @@ from .const import (
     DEFAULT_TALKBACK_ENABLED,
     DEFAULT_VERIFY_SSL,
     DOMAIN,
+    MAX_AUTO_OPEN_RETURN_SECONDS,
     MODES,
     UNIFI_MODES,
     UNIFI_MODE_STANDALONE,
+    normalize_auto_open_return_seconds,
     normalize_entity_ids,
     normalize_notify_services,
 )
@@ -104,6 +108,17 @@ def _volume() -> selector.NumberSelector:
             min=0,
             max=1,
             step=0.05,
+            mode=selector.NumberSelectorMode.SLIDER,
+        )
+    )
+
+
+def _return_seconds() -> selector.NumberSelector:
+    return selector.NumberSelector(
+        selector.NumberSelectorConfig(
+            min=0,
+            max=MAX_AUTO_OPEN_RETURN_SECONDS,
+            step=5,
             mode=selector.NumberSelectorMode.SLIDER,
         )
     )
@@ -174,6 +189,15 @@ def _schema(defaults: dict[str, Any]) -> vol.Schema:
             ): selector.TextSelector(
                 selector.TextSelectorConfig(multiline=True)
             ),
+            vol.Optional(
+                CONF_AUTO_OPEN_RETURN_SECONDS,
+                default=normalize_auto_open_return_seconds(
+                    defaults.get(
+                        CONF_AUTO_OPEN_RETURN_SECONDS,
+                        DEFAULT_AUTO_OPEN_RETURN_SECONDS,
+                    )
+                ),
+            ): _return_seconds(),
             vol.Optional(
                 CONF_FFMPEG_PATH,
                 default=defaults.get(CONF_FFMPEG_PATH, ""),
@@ -359,6 +383,12 @@ class DoorbellLiveConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if CONF_AUTO_OPEN_TARGETS in cleaned:
             cleaned[CONF_AUTO_OPEN_TARGETS] = _text_to_targets(
                 cleaned[CONF_AUTO_OPEN_TARGETS]
+            )
+        if CONF_AUTO_OPEN_RETURN_SECONDS in cleaned:
+            cleaned[CONF_AUTO_OPEN_RETURN_SECONDS] = (
+                normalize_auto_open_return_seconds(
+                    cleaned[CONF_AUTO_OPEN_RETURN_SECONDS]
+                )
             )
         if CONF_NOTIFY_SERVICES in cleaned:
             cleaned[CONF_NOTIFY_SERVICES] = normalize_notify_services(
@@ -565,6 +595,12 @@ class DoorbellLiveOptionsFlow(config_entries.OptionsFlow):
         if CONF_AUTO_OPEN_TARGETS in cleaned:
             cleaned[CONF_AUTO_OPEN_TARGETS] = _text_to_targets(
                 cleaned[CONF_AUTO_OPEN_TARGETS]
+            )
+        if CONF_AUTO_OPEN_RETURN_SECONDS in cleaned:
+            cleaned[CONF_AUTO_OPEN_RETURN_SECONDS] = (
+                normalize_auto_open_return_seconds(
+                    cleaned[CONF_AUTO_OPEN_RETURN_SECONDS]
+                )
             )
         if CONF_NOTIFY_SERVICES in cleaned:
             cleaned[CONF_NOTIFY_SERVICES] = normalize_notify_services(

@@ -94,6 +94,7 @@ talkback_enabled: true
 auto_open_targets:
   - kitchen-tablet
   - entry-tablet
+auto_open_return_seconds: 30
 
 default_muted: true
 
@@ -131,6 +132,8 @@ action: doorbell_live.list_clients
 `list_clients` is admin-only. Put the desired IDs in `auto_open_targets`.
 
 When `doorbell_live.unifi_protect_doorbell` fires, only those clients open automatically. The action's `targets` field is for auto-open only; it never changes who receives a notification. A notification tap still opens the dashboard on the device that tapped it because the URL contains `?doorbell=1`.
+
+Set `auto_open_return_seconds` (or **Auto-open return delay** in the UI) to close an untouched auto-opened modal and return to the previous page. The default is 30 seconds; `0` disables the automatic timeout. Any tap, key press, or scroll cancels the timer, and closing the auto-opened modal still returns to the previous page. A single card can override the hub value with `auto_open_return_seconds` in its card YAML or editor.
 
 ## Built-in notifications
 
