@@ -93,7 +93,8 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             supports_response=SupportsResponse.ONLY,
         )
 
-    yaml_config = load_standalone_config(hass)
+    # Reading secrets.yaml/doorbell_live.yaml does blocking disk I/O.
+    yaml_config = await hass.async_add_executor_job(load_standalone_config, hass)
     if yaml_config:
         hass.async_create_task(
             hass.config_entries.flow.async_init(
