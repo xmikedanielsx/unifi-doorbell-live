@@ -357,35 +357,35 @@ The deep link added automatically is `/unifi-doorbells?doorbell=1`. `?ring=1` is
 
 ---
 
-## Step 10 — Connect your UniFi Protect ring automation
+## Step 10 — Connect the UniFi Protect ring automation
 
-Call the integration action from the automation that fires when the doorbell rings.
+The integration does not listen for UniFi Protect rings by itself. Create a normal HA automation that fires when the doorbell event is received, then call the integration action. This keeps notify targets and conditions under your control.
 
-For one doorbell:
+**USER ACTION**
 
-```yaml
-action: doorbell_live.unifi_protect_doorbell
-```
+1. Go to **Settings → Automations & scenes**, create a new automation, and choose **Edit in YAML**.
+2. Paste this, replacing the event entity if your doorbell uses a different one:
 
-For multiple doorbells, select the hub:
+   ```yaml
+   alias: Doorbell Live - UniFi Protect ring
+   trigger:
+     - trigger: event.received
+       target:
+         entity_id: event.front_door_doorbell
+       options:
+         event_type:
+           - ring
+   condition: []
+   action:
+     - action: doorbell_live.unifi_protect_doorbell
+   mode: single
+   ```
 
-```yaml
-action: doorbell_live.unifi_protect_doorbell
-data:
-  entry_id: your-entry-id-here
-```
+3. Save it and leave it enabled.
 
-or:
+For multiple doorbells, select the hub in the action with `data: entry_id: your-entry-id-here` or `data: camera_entity: camera.front_door`. The action fires `doorbell_live_unifi_doorbell` first, then sends the configured notification and speaker alert. Do not put `targets` in this automation; auto-open targets come from the integration options.
 
-```yaml
-action: doorbell_live.unifi_protect_doorbell
-data:
-  camera_entity: camera.front_door
-```
-
-The action fires `doorbell_live_unifi_doorbell` first, then sends the configured notification and speaker alert.
-
-**EXPECTED RESULT:** Calling the action in **Developer Tools → Actions** fires the event and shows the configured notification.
+**EXPECTED RESULT:** Pressing the physical doorbell calls the action, fires the event, shows the notification, and opens the registered browser.
 
 ---
 
@@ -397,7 +397,7 @@ The action fires `doorbell_live_unifi_doorbell` first, then sends the configured
 2. Tap the preview. The modal opens with audio on and the mic off.
 3. Tap the mic button to start talkback. This only works over HTTPS.
 4. In **Developer Tools → Actions**, call `doorbell_live.unifi_protect_doorbell`. The notification should arrive; tap it and the modal should open.
-5. Trigger a ring while the iPad is on another dashboard. Browser Mod should navigate it to `/unifi-doorbells/live` and open the modal.
+5. Press the physical doorbell while the iPad is on another dashboard. Browser Mod should navigate it to `/unifi-doorbells/live` and open the modal.
 6. If the target sound is enabled, tap the iPad once if iOS delays audio; the uploaded MP3 should then play. The speaker alert should play on the selected HA speakers independently.
 7. Leave an auto-opened modal untouched. After `auto_open_return_seconds`, it should close and return to the previous dashboard. Repeat and tap the video; the modal should stay open. Closing it by hand should still return to the previous dashboard.
 8. Set `auto_open_return_seconds` to `0`, repeat the push, and confirm the modal stays open until you close it, still returning to the previous dashboard.
