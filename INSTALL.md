@@ -248,6 +248,10 @@ Then:
 
 When an allowlisted device auto-opens and nobody touches the screen before the delay expires, the card closes the modal and returns to the page that was open before the doorbell event. Any tap, key press, or scroll keeps the modal open, but closing it still returns to that previous page. A notification tap still opens the dashboard on the device that tapped it and is not timed.
 
+### Push from another dashboard
+
+A card can only auto-open from an event when its dashboard is loaded. If a tablet normally sits on a different dashboard, install Browser Mod, register that browser once, and use a Browser Mod automation on `doorbell_live.unifi_protect_doorbell` to navigate it to the doorbell dashboard with `?doorbell=1`. The card README has the automation YAML. The no-interaction timeout returns the browser to the dashboard it came from, so the tablet does not have to stay on the doorbell page.
+
 ---
 
 ## Step 6 — Set up sounds
