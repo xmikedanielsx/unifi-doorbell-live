@@ -10,6 +10,10 @@ import yaml
 from homeassistant.core import HomeAssistant
 
 from .const import (
+    CONF_ALERT_ENABLED,
+    CONF_ALERT_SOUND_URL,
+    CONF_ALERT_SPEAKERS,
+    CONF_ALERT_VOLUME,
     CONF_AUTO_OPEN_TARGETS,
     CONF_CAMERA_ENTITY,
     CONF_DASHBOARD_PATH,
@@ -27,6 +31,9 @@ from .const import (
     CONF_NOTIFY_SERVICES,
     CONF_NOTIFY_TAG,
     CONF_NOTIFY_TITLE,
+    CONF_TARGET_SOUND_ENABLED,
+    CONF_TARGET_SOUND_URL,
+    CONF_TARGET_SOUND_VOLUME,
     CONF_TALKBACK_ENABLED,
     CONF_UNIFI_API_KEY,
     CONF_UNIFI_API_KEY_SECRET,
@@ -46,6 +53,10 @@ from .const import (
     DEFAULT_NOTIFY_MESSAGE,
     DEFAULT_NOTIFY_TAG,
     DEFAULT_NOTIFY_TITLE,
+    DEFAULT_ALERT_ENABLED,
+    DEFAULT_ALERT_VOLUME,
+    DEFAULT_TARGET_SOUND_ENABLED,
+    DEFAULT_TARGET_SOUND_VOLUME,
     DEFAULT_TALKBACK_ENABLED,
     DEFAULT_VERIFY_SSL,
     MODES,
@@ -94,6 +105,17 @@ CONFIG_SCHEMA = vol.Schema(
         vol.Optional(CONF_NOTIFY_CHANNEL, default=DEFAULT_NOTIFY_CHANNEL): str,
         vol.Optional(CONF_NOTIFY_ICON_COLOR, default=DEFAULT_NOTIFY_ICON_COLOR): str,
         vol.Optional(CONF_NOTIFY_COLOR, default=DEFAULT_NOTIFY_COLOR): str,
+        vol.Optional(
+            CONF_TARGET_SOUND_ENABLED, default=DEFAULT_TARGET_SOUND_ENABLED
+        ): bool,
+        vol.Optional(CONF_TARGET_SOUND_URL): str,
+        vol.Optional(
+            CONF_TARGET_SOUND_VOLUME, default=DEFAULT_TARGET_SOUND_VOLUME
+        ): vol.Coerce(float),
+        vol.Optional(CONF_ALERT_ENABLED, default=DEFAULT_ALERT_ENABLED): bool,
+        vol.Optional(CONF_ALERT_SPEAKERS, default=[]): _as_list,
+        vol.Optional(CONF_ALERT_SOUND_URL): str,
+        vol.Optional(CONF_ALERT_VOLUME, default=DEFAULT_ALERT_VOLUME): vol.Coerce(float),
     },
     extra=vol.ALLOW_EXTRA,
 )

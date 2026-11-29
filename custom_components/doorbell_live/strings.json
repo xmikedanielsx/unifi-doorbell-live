@@ -2,6 +2,53 @@
   "config": {
     "step": {
       "user": {
+        "title": "Doorbell Live setup",
+        "description": "Choose automatic UniFi Protect doorbell discovery or manual setup.",
+        "menu_options": {
+          "discover": "Discover doorbells",
+          "manual": "Set up manually"
+        }
+      },
+      "discover": {
+        "title": "Discovered UniFi Protect doorbells",
+        "description": "Select the doorbells to add. Each one gets its own hub and dashboard card config.",
+        "data": {
+          "name": "Name",
+          "mode": "URL mode",
+          "unifi_mode": "UniFi connection mode",
+          "dashboard_path": "Dashboard path",
+          "external_base_url": "External base URL",
+          "unifi_console_url": "UniFi console URL (standalone only)",
+          "unifi_camera_id": "UniFi camera ID override",
+          "unifi_api_key": "UniFi API key (standalone only)",
+          "unifi_api_key_secret": "UniFi API key secret name (standalone only)",
+          "talkback_enabled": "Enable talkback",
+          "auto_open_targets": "Auto-open targets (comma or newline separated client IDs)",
+          "ffmpeg_path": "ffmpeg path (fallback only)",
+          "verify_ssl": "Verify UniFi SSL certificate (standalone only)",
+          "default_muted": "Start camera muted",
+          "notify_enabled": "Enable built-in doorbell notification",
+          "notify_services": "Notify services (one HA notify service per line)",
+          "notify_title": "Notification title",
+          "notify_message": "Notification message",
+          "notify_icon": "Notification icon (Material Design Icon)",
+          "notify_tag": "Notification tag",
+          "notify_channel": "Notification channel (Android)",
+          "notify_icon_color": "Notification icon color (hex)",
+          "notify_color": "Notification background color (hex)",
+          "target_sound_enabled": "Play a sound on allowlisted browser targets",
+          "target_sound_url": "Target sound URL (kept after upload)",
+          "target_sound_upload": "Upload target sound MP3",
+          "target_sound_volume": "Target sound volume",
+          "alert_enabled": "Play an alert on HA speakers",
+          "alert_speakers": "Alert speakers",
+          "alert_sound_url": "Alert sound URL (kept after upload)",
+          "alert_sound_upload": "Upload alert sound MP3",
+          "alert_volume": "Alert speaker volume",
+          "doorbell_entities": "Doorbells to add"
+        }
+      },
+      "manual": {
         "title": "Doorbell Live",
         "description": "Configure the HA-hosted doorbell dashboard, stream, and talkback bridge.",
         "data": {
@@ -28,15 +75,27 @@
           "notify_tag": "Notification tag",
           "notify_channel": "Notification channel (Android)",
           "notify_icon_color": "Notification icon color (hex)",
-          "notify_color": "Notification background color (hex)"
+          "notify_color": "Notification background color (hex)",
+          "target_sound_enabled": "Play a sound on allowlisted browser targets",
+          "target_sound_url": "Target sound URL (kept after upload)",
+          "target_sound_upload": "Upload target sound MP3",
+          "target_sound_volume": "Target sound volume",
+          "alert_enabled": "Play an alert on HA speakers",
+          "alert_speakers": "Alert speakers",
+          "alert_sound_url": "Alert sound URL (kept after upload)",
+          "alert_sound_upload": "Upload alert sound MP3",
+          "alert_volume": "Alert speaker volume"
         }
       }
     },
     "error": {
-      "required_for_standalone": "This field is required in standalone mode."
+      "required_for_standalone": "This field is required in standalone mode.",
+      "invalid_audio": "Upload a valid MP3 file under 10 MB.",
+      "select_doorbell": "Select at least one doorbell."
     },
     "abort": {
-      "already_configured": "This camera is already configured."
+      "already_configured": "This camera is already configured.",
+      "no_doorbells": "No UniFi Protect doorbells were discovered. Use manual setup instead."
     }
   },
   "options": {
@@ -67,18 +126,34 @@
           "notify_tag": "Notification tag",
           "notify_channel": "Notification channel (Android)",
           "notify_icon_color": "Notification icon color (hex)",
-          "notify_color": "Notification background color (hex)"
+          "notify_color": "Notification background color (hex)",
+          "target_sound_enabled": "Play a sound on allowlisted browser targets",
+          "target_sound_url": "Target sound URL (kept after upload)",
+          "target_sound_upload": "Upload target sound MP3",
+          "target_sound_volume": "Target sound volume",
+          "alert_enabled": "Play an alert on HA speakers",
+          "alert_speakers": "Alert speakers",
+          "alert_sound_url": "Alert sound URL (kept after upload)",
+          "alert_sound_upload": "Upload alert sound MP3",
+          "alert_volume": "Alert speaker volume"
         }
       }
     },
     "error": {
-      "required_for_standalone": "This field is required in standalone mode."
+      "required_for_standalone": "This field is required in standalone mode.",
+      "invalid_audio": "Upload a valid MP3 file under 10 MB."
     }
   },
   "entity": {
     "switch": {
       "notifications": {
         "name": "Doorbell notifications"
+      },
+      "target_sound": {
+        "name": "Doorbell target sound"
+      },
+      "speaker_alerts": {
+        "name": "Doorbell speaker alerts"
       }
     }
   },

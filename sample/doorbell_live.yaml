@@ -46,3 +46,17 @@ notify_message: Tap to open the live doorbell feed
 notify_icon: mdi:doorbell-video
 notify_tag: doorbell_live
 notify_channel: Doorbell
+
+# Sound played by the card on allowlisted auto-open targets.
+# Upload the MP3 in the integration options to store it under /config/www.
+target_sound_enabled: false
+target_sound_url: /local/doorbell_live/target_sound-example.mp3
+target_sound_volume: 0.8
+
+# Alert played on HA media_player entities when the doorbell event fires.
+# Each speaker may need an absolute URL depending on its integration.
+alert_enabled: false
+alert_speakers:
+  - media_player.kitchen_speaker
+alert_sound_url: /local/doorbell_live/alert_sound-example.mp3
+alert_volume: 0.8

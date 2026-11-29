@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0
+
+- Added automatic discovery of UniFi Protect doorbells in Simple mode. Each selected doorbell gets its own hub.
+- Added separate MP3 uploads for allowlisted browser targets and HA speaker alerts. Files are stored under `/config/www/doorbell_live`.
+- Added `target_sound` and `speaker_alerts` switches alongside the notification switch.
+- Speaker alerts call `media_player.volume_set` and `media_player.play_media` on one or more selected speakers.
+- Doorbell events now include `event_id`, `entry_id`, `camera_entity`, and target-sound fields so multiple cards can route and deduplicate correctly.
+- `doorbell_live.unifi_protect_doorbell` accepts `entry_id` or `camera_entity` for multi-doorbell setups.
+- Added `doorbell_live.list_doorbells` to show configured hubs.
+- Updated the HACS install guide, configuration reference, sample YAML, and blueprint for sounds and multiple doorbells.
+
 ## 1.1.7
 
 - Fixed the integration options dialog on newer Home Assistant versions.

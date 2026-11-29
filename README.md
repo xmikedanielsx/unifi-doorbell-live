@@ -9,7 +9,10 @@ A Home Assistant custom integration and Lovelace card for a HA-hosted doorbell d
 - doorbell modal at roughly `92vw x 86vh`,
 - notification deep links such as `/doorbell-main?doorbell=1`,
 - built-in HA notifications with editable title/message, a doorbell icon, and a switch entity,
+- uploaded MP3 sound on allowlisted browser targets,
+- uploaded MP3 alerts on one or more HA `media_player` speakers,
 - explicit auto-open target allowlist,
+- automatic discovery of multiple UniFi Protect doorbells in Simple mode,
 - **simple mode** that reuses the existing Home Assistant UniFi Protect integration,
 - standalone mode with explicit console URL, camera ID, and API key,
 - local, public proxied, and HA Cloud URL modes.
@@ -26,8 +29,9 @@ UniFi Protect doorbell press
   -> snapshot / announcement
   -> doorbell_live.unifi_protect_doorbell
   -> built-in notify.* notification (tap opens dashboard)
+  -> uploaded MP3 on HA speaker entities
   -> authenticated HA event
-  -> approved dashboard client opens modal
+  -> approved dashboard client opens modal and plays target MP3
 
 Browser mic
   -> HTTPS/WSS Home Assistant WebSocket
@@ -143,6 +147,19 @@ action: doorbell_live.unifi_protect_doorbell
 Do not add a separate `notify.*` action for the built-in notification. If you want different recipients for different events, leave the built-in switch off and use normal HA notify actions in your own automations.
 
 The notification uses a relative URL so the Companion App opens the dashboard inside the app. A full `https://...` URL may open an external browser instead of the Companion App. No token or API key is included in the link.
+
+## Sounds
+
+Upload separate MP3 files in the integration options:
+
+- **Target sound** plays in the card on each allowlisted auto-open browser when the doorbell event matches. Some browsers require one prior tap/click before unmuted playback.
+- **Speaker alerts** call `media_player.volume_set` and `media_player.play_media` on one or more selected HA speakers.
+
+Both can be controlled with the **Doorbell target sound** and **Doorbell speaker alerts** switch entities. Uploaded files are copied to `/config/www/doorbell_live` and served from `/local/doorbell_live`; they are static files, not camera streams, so do not put sensitive audio in them.
+
+## Multiple doorbells
+
+In Simple mode, **Discover doorbells** creates one hub per UniFi Protect doorbell. Add `camera_entity` or `entry_id` to `doorbell_live.unifi_protect_doorbell` to fire one specific doorbell. Call `doorbell_live.list_doorbells` to see the configured hubs. The card also accepts an `entry_id` field when several doorbells share a dashboard.
 
 ## Talkback
 

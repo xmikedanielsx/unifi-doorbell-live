@@ -89,19 +89,23 @@ Use this if you already have the Home Assistant UniFi Protect integration config
 
 1. Go to **Settings → Devices & services → Add integration**.
 2. Search for **Doorbell Live** and select it.
-3. Fill in the form:
-   - **Name**: `Front Door`
+3. Choose **Discover doorbells**.
+4. Select the doorbell camera entities to add. Each one becomes its own hub.
+5. Fill in the shared settings:
+   - **Name**: a base name such as `Front Door`
    - **URL mode**: `auto` is fine for most installs
    - **UniFi connection mode**: `simple`
-   - **Camera entity**: your doorbell camera entity, for example `camera.front_door`
    - **Dashboard path**: `/doorbell-main`
    - **External base URL**: your public Home Assistant URL, for example `https://ha.example.com`
    - **Talkback enabled**: on
    - **Auto-open targets**: leave blank for now
    - **Default muted**: on
-4. Submit.
+6. Optional: upload an MP3 for **Target sound** and/or **Speaker alerts**. See Step 7.
+7. Submit.
 
-Simple mode discovers the UniFi camera ID from the camera entity registry. You do not need to paste a console URL or API key into the card.
+Simple mode discovers the UniFi camera ID from each camera entity registry entry. You do not need to paste a console URL or API key into the card.
+
+If discovery finds nothing, choose **Set up manually** instead and fill in the same fields plus **Camera entity**.
 
 ---
 
@@ -202,6 +206,19 @@ Use the same `camera_entity` you used in the integration config.
 
 `target_id` is this browser's allowlist ID. Use a different ID on each tablet or phone, for example `kitchen-tablet` or `entry-tablet`.
 
+If you created several doorbells with discovery, add the hub's `entry_id` so this card only reacts to its own doorbell:
+
+```yaml
+type: custom:doorbell-live-card
+entry_id: your-entry-id-here
+camera_entity: camera.front_door
+title: Front Door
+target_id: doorbell-browser
+default_muted: true
+```
+
+To find entry IDs, call `doorbell_live.list_doorbells` in **Developer Tools → Actions**.
+
 ---
 
 ## Step 5 — Register each browser (only needed for auto-open)
@@ -224,7 +241,36 @@ Only listed devices auto-open. A notification tap still opens the dashboard on t
 
 ---
 
-## Step 6 — Turn on built-in notifications
+## Step 6 — Set up sounds
+
+Each doorbell hub has two independent sound settings. Open **Settings → Devices & services → Doorbell Live → Configure** for the hub.
+
+### Target sound
+
+1. Turn on **Play a sound on allowlisted browser targets**.
+2. Click **Upload target sound MP3** and choose an `.mp3` file.
+3. Set **Target sound volume**.
+4. Save.
+
+When the doorbell event matches an allowlisted browser, that card opens and plays the uploaded MP3. Browsers may require one prior tap or click on the dashboard before they allow unmuted audio. This is a browser rule, not a Doorbell Live setting.
+
+### Speaker alerts
+
+1. Turn on **Play an alert on HA speakers**.
+2. Select one or more **Alert speakers** from the HA `media_player` entities.
+3. Click **Upload alert sound MP3** and choose an `.mp3` file.
+4. Set **Alert speaker volume**.
+5. Save.
+
+Home Assistant calls `media_player.volume_set` and `media_player.play_media` on each selected speaker. Some speaker integrations need an absolute URL; fill in **External base URL** so the relative `/local/...` URL can be expanded.
+
+Uploaded MP3s are copied to `/config/www/doorbell_live` and served from `/local/doorbell_live`. They are static files, not camera streams, and are not secret. Do not put sensitive audio in them.
+
+You can turn either sound path on or off with the **Doorbell target sound** and **Doorbell speaker alerts** switch entities in Home Assistant.
+
+---
+
+## Step 7 — Turn on built-in notifications
 
 The doorbell action sends the notification itself. The `targets` field in that action is **only** for auto-open and never controls notifications.
 
@@ -241,68 +287,47 @@ The doorbell action sends the notification itself. The `targets` field in that a
 3. Save. The integration reloads.
 4. Go to **Settings → Entities**, search for **Doorbell notifications**, and turn the switch on. You can also add that switch to a dashboard and toggle it there.
 
-The deep link is added automatically: `/doorbell-main?doorbell=1`. Use the same dashboard path from Step 3. Do not add a token or API key to the link.
+The deep link is added automatically: `/doorbell-main?doorbell=1`. Use the same dashboard path from Step 4. Do not add a token or API key to the link.
 
 The icon uses the Companion App's notification icon field. On iOS, keep the title filled in and use a recent Companion App for the custom doorbell icon to appear.
 
-To control who gets which notifications, choose different HA notify services and use your Companion App's notification channel settings. Turning the switch off stops the built-in notification but does not change auto-open.
+To control who gets which notifications, choose different HA notify services and use your Companion App's notification channel settings. Turning the switch off stops the built-in notification but does not change auto-open or sounds.
 
 ---
 
-## Step 7 — Test it
+## Step 8 — Use the doorbell action
+
+For one doorbell, call this from your UniFi Protect ring automation:
+
+```yaml
+action: doorbell_live.unifi_protect_doorbell
+```
+
+For multiple doorbells, target the correct hub with either `camera_entity` or `entry_id`:
+
+```yaml
+action: doorbell_live.unifi_protect_doorbell
+data:
+  camera_entity: camera.front_door
+```
+
+```yaml
+action: doorbell_live.unifi_protect_doorbell
+data:
+  entry_id: your-entry-id-here
+```
+
+The action fires the HA event first, then sends the configured notification and speaker alert. `targets` only overrides auto-open; it never changes notification recipients or speakers.
+
+---
+
+## Step 9 — Test it
 
 1. Open the dashboard. You should see a muted live preview.
 2. Tap the preview. The modal opens with audio on and the mic off.
 3. The speaker button has a thin ring that fills green with doorbell audio.
 4. Tap the mic button to start talkback. The browser asks for microphone permission, and the mic ring follows your voice.
 5. Move the mouse or tap the video to show the fading controls.
-6. In **Developer Tools → Actions**, call `doorbell_live.unifi_protect_doorbell` with no targets. The configured notification should arrive; tap it and the modal should open.
-7. Turn the **Doorbell notifications** switch off, call the action again, and confirm that only allowlisted dashboards still auto-open without a notification.
-
----
-
-## Troubleshooting
-
-**Card is not found**
-
-- Confirm the dashboard resource from Step 2 exists.
-- Reload the browser after adding it.
-
-**No video**
-
-- Confirm the camera entity works in the normal Home Assistant camera view.
-- Confirm the card and integration use the same camera entity.
-
-**No audio level**
-
-- The camera stream must carry audio.
-- Check that the browser tab is not muted at the system level.
-
-**Microphone/talkback does not work**
-
-- Use HTTPS or localhost.
-- Simple mode requires the HA UniFi Protect integration to be loaded.
-- Standalone mode requires the correct console URL, camera ID, and API key.
-- PyAV is used from Home Assistant's `stream` integration. You do not need to install `ffmpeg` manually.
-
-**Notification does not arrive**
-
-- Confirm the **Doorbell notifications** switch is on.
-- Confirm the notify service name is correct. Check **Developer Tools → Actions** and search for `notify.`.
-- Confirm notifications are enabled for Home Assistant in your phone's settings.
-- On Android, check the `Doorbell` notification channel after the first alert.
-- Check Home Assistant logs for `Notify service ... is not available`.
-
-**Auto-open does not happen**
-
-- Open the dashboard once on that device so it registers.
-- Call `doorbell_live.list_clients`, copy that device's exact ID, and add it to `auto_open_targets`.
-
----
-
-## Security notes
-
-- Do not expose the UniFi console, RTSPS streams, or go2rtc directly to the internet.
-- Keep Home Assistant behind its normal authentication.
-- Do not put API keys or tokens in dashboard URLs.
-- If you use a reverse proxy, ask it to send `X-Robots-Tag: noindex, nofollow, noarchive` for the Home Assistant host.
+6. In **Developer Tools → Actions**, call `doorbell_live.unifi_protect_doorbell`. The configured notification should arrive; tap it and the modal should open.
+7. If sounds are enabled, the allowlisted browser should play the target MP3 and the selected speakers should play the alert MP3.
+8. Turn the **Doorbell notifications**, **Doorbell target sound**, and **Doorbell speaker alerts** switches off one at a time and call the action again. Each disabled feature should stop while auto-open stays unchanged.

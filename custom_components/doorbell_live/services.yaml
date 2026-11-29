@@ -1,6 +1,6 @@
 unifi_protect_doorbell:
   name: UniFi Protect Doorbell
-  description: Fire the doorbell press event. Approved dashboards auto-open and the configured built-in notification is sent. Targets here only affect auto-open, never notifications.
+  description: Fire the doorbell press event. Approved dashboards auto-open and the configured notification, target sound, and speaker alert are sent. Targets here only affect auto-open, never notifications.
   fields:
     targets:
       name: Auto-open targets
@@ -9,6 +9,21 @@ unifi_protect_doorbell:
       example: "[kitchen-tablet, office-browser]"
       selector:
         object:
+    entry_id:
+      name: Doorbell entry ID
+      description: Optional Doorbell Live hub ID. Use this when you have multiple doorbells.
+      required: false
+      example: 01ABCDEF0123456789
+      selector:
+        text:
+    camera_entity:
+      name: Camera entity
+      description: Optional doorbell camera entity. Use this instead of entry_id when you have multiple doorbells.
+      required: false
+      example: camera.front_door
+      selector:
+        entity:
+          domain: camera
     source:
       name: Source
       description: Informational source label stored in the event.
@@ -20,4 +35,8 @@ unifi_protect_doorbell:
 list_clients:
   name: List clients
   description: Return registered browser/tablet client IDs for auto-open targeting.
+  fields: {}
+list_doorbells:
+  name: List doorbells
+  description: Return configured Doorbell Live hubs with their entry IDs, camera entities, and dashboard paths.
   fields: {}

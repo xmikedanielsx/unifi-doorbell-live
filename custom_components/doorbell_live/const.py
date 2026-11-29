@@ -7,7 +7,7 @@ from typing import Any
 DOMAIN = "doorbell_live"
 TITLE = "UniFi Protect Doorbell Live"
 
-VERSION = "1.1.7"
+VERSION = "1.2.0"
 
 EVENT_UNIFI_DOORBELL = "doorbell_live_unifi_doorbell"
 EVENT_TALK_STATE = "doorbell_live_talk_state"
@@ -41,6 +41,23 @@ CONF_NOTIFY_CHANNEL = "notify_channel"
 CONF_NOTIFY_ICON_COLOR = "notify_icon_color"
 CONF_NOTIFY_COLOR = "notify_color"
 
+# Target sound plays inside the allowlisted browser card. Speaker alerts play
+# through HA media_player entities. Uploads are copied to /config/www and the
+# resulting URL is stored in the *_sound_url keys.
+CONF_TARGET_SOUND_ENABLED = "target_sound_enabled"
+CONF_TARGET_SOUND_URL = "target_sound_url"
+CONF_TARGET_SOUND_VOLUME = "target_sound_volume"
+CONF_TARGET_SOUND_UPLOAD = "target_sound_upload"
+CONF_ALERT_ENABLED = "alert_enabled"
+CONF_ALERT_SPEAKERS = "alert_speakers"
+CONF_ALERT_SOUND_URL = "alert_sound_url"
+CONF_ALERT_VOLUME = "alert_volume"
+CONF_ALERT_SOUND_UPLOAD = "alert_sound_upload"
+CONF_DOORBELL_ENTITIES = "doorbell_entities"
+
+AUDIO_STORAGE_DIR = "www/doorbell_live"
+AUDIO_URL_PREFIX = "/local/doorbell_live"
+
 MODE_LOCAL = "local"
 MODE_PROXIED = "proxied"
 MODE_CLOUD = "cloud"
@@ -71,6 +88,11 @@ DEFAULT_NOTIFY_TAG = "doorbell_live"
 DEFAULT_NOTIFY_CHANNEL = "Doorbell"
 DEFAULT_NOTIFY_ICON_COLOR = "#FFFFFF"
 DEFAULT_NOTIFY_COLOR = "#03A9F4"
+
+DEFAULT_TARGET_SOUND_ENABLED = False
+DEFAULT_TARGET_SOUND_VOLUME = 0.8
+DEFAULT_ALERT_ENABLED = False
+DEFAULT_ALERT_VOLUME = 0.8
 
 DATA_MANAGER = "manager"
 DATA_CLIENTS = "clients"
@@ -110,4 +132,20 @@ def normalize_notify_services(value: Any) -> list[str]:
         service = normalize_notify_service(item)
         if service and service not in result:
             result.append(service)
+    return result
+
+
+def normalize_entity_ids(value: Any) -> list[str]:
+    """Normalize one or more Home Assistant entity IDs."""
+    if isinstance(value, str):
+        items = [item.strip() for item in value.replace("\n", ",").split(",")]
+    elif isinstance(value, (list, tuple, set)):
+        items = [str(item).strip() for item in value]
+    else:
+        items = [str(value).strip()]
+
+    result: list[str] = []
+    for item in items:
+        if item and item not in result:
+            result.append(item)
     return result

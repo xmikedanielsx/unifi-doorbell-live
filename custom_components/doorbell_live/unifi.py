@@ -238,6 +238,109 @@ def _resolve_camera_id(
     )
 
 
+def _camera_is_doorbell(camera: Any) -> bool:
+    """Best-effort detection of a UniFi Protect doorbell camera."""
+    camera_type = str(getattr(camera, "type", "") or "").lower()
+    if "doorbell" in camera_type:
+        return True
+    for attribute in ("is_doorbell", "has_doorbell", "is_doorbell_camera"):
+        if bool(getattr(camera, attribute, False)):
+            return True
+    names = " ".join(
+        str(getattr(camera, attr, "") or "")
+        for attr in ("name", "display_name")
+    ).lower()
+    return "doorbell" in names
+
+
+def _entity_matches_camera(registry_entry: Any, camera: Any) -> bool:
+    """Match an entity registry entry to a UniFi Protect camera object."""
+    hex_tokens, text_tokens = _camera_identity_tokens(registry_entry, registry_entry.entity_id)
+    identities_hex = {
+        _hex_key(getattr(camera, "id", "")),
+        _hex_key(getattr(camera, "mac", "")),
+    }
+    identities_hex.discard("")
+    identities_text = {
+        _text_key(getattr(camera, "name", "")),
+        _text_key(getattr(camera, "display_name", "")),
+    }
+    identities_text.discard("")
+
+    for token in hex_tokens:
+        key = _hex_key(token)
+        if len(key) >= 6 and key in identities_hex:
+            return True
+    for token in text_tokens:
+        key = _text_key(token)
+        if len(key) < 3:
+            continue
+        if any(key == identity or key in identity or identity in key for identity in identities_text):
+            return True
+    return False
+
+
+async def async_discover_unifi_doorbells(hass: HomeAssistant) -> list[dict[str, str]]:
+    """Find doorbell camera entities exposed by the HA UniFi Protect integration."""
+    entity_registry = er.async_get(hass)
+    device_registry = dr.async_get(hass)
+    discovered: list[dict[str, str]] = []
+    seen: set[str] = set()
+
+    for ufp_entry in hass.config_entries.async_entries(UFP_DOMAIN):
+        if ufp_entry.state is not ConfigEntryState.LOADED:
+            continue
+        runtime = getattr(ufp_entry, "runtime_data", None)
+        api = getattr(runtime, "api", runtime) if runtime is not None else None
+        cameras = list(_iter_cameras(runtime, api)) if runtime is not None else []
+
+        for registry_entry in er.async_entries_for_config_entry(
+            entity_registry, ufp_entry.entry_id
+        ):
+            if registry_entry.domain != "camera":
+                continue
+
+            device = None
+            if registry_entry.device_id:
+                device = device_registry.async_get(registry_entry.device_id)
+            device_model = str(getattr(device, "model", "") or "")
+            device_name = str(getattr(device, "name", "") or "")
+            original_name = str(getattr(registry_entry, "original_name", "") or "")
+
+            matched_camera = next(
+                (
+                    camera
+                    for camera in cameras
+                    if _entity_matches_camera(registry_entry, camera)
+                ),
+                None,
+            )
+            name_blob = " ".join(
+                (device_model, device_name, original_name, registry_entry.entity_id)
+            ).lower()
+            is_doorbell = "doorbell" in name_blob or (
+                matched_camera is not None and _camera_is_doorbell(matched_camera)
+            )
+            if not is_doorbell:
+                continue
+
+            entity_id = str(registry_entry.entity_id or "")
+            if not entity_id or entity_id in seen:
+                continue
+            seen.add(entity_id)
+            discovered.append(
+                {
+                    "entity_id": entity_id,
+                    "name": original_name or device_name or entity_id,
+                    "camera_id": str(getattr(matched_camera, "id", "") or "")
+                    if matched_camera is not None
+                    else "",
+                }
+            )
+
+    return sorted(discovered, key=lambda item: item["name"].lower())
+
+
 def _session_info(session: Any) -> TalkbackSessionInfo:
     rtp_url = getattr(session, "url", None)
     if not isinstance(rtp_url, str) or not rtp_url.startswith("rtp://"):

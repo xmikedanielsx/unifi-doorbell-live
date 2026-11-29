@@ -35,6 +35,8 @@ CONFIG_SCHEMA = vol.Schema(
 SERVICE_UNIFI_DOORBELL_SCHEMA = vol.Schema(
     {
         vol.Optional("targets"): vol.Any(cv.string, [cv.string]),
+        vol.Optional("entry_id"): cv.string,
+        vol.Optional("camera_entity"): cv.string,
         vol.Optional("source", default="unifi_protect_doorbell"): cv.string,
     }
 )
@@ -51,12 +53,18 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         if isinstance(targets, str):
             targets = [item.strip() for item in targets.split(",") if item.strip()]
         source = str(call.data.get("source", "automation"))
+        entry_id = str(call.data.get("entry_id") or "").strip()
+        camera_entity = str(call.data.get("camera_entity") or "").strip()
 
         managers = [
             data[DATA_MANAGER]
             for data in hass.data.get(DOMAIN, {}).values()
             if isinstance(data, dict) and DATA_MANAGER in data
         ]
+        if entry_id:
+            managers = [m for m in managers if m.entry.entry_id == entry_id]
+        elif camera_entity:
+            managers = [m for m in managers if m.camera_entity == camera_entity]
         if not managers:
             hass.bus.async_fire(
                 EVENT_UNIFI_DOORBELL,
@@ -92,6 +100,23 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             DOMAIN,
             "list_clients",
             async_handle_list_clients,
+            supports_response=SupportsResponse.ONLY,
+        )
+
+    async def async_handle_list_doorbells(call: ServiceCall) -> dict:
+        return {
+            "doorbells": [
+                data[DATA_MANAGER].public_config()
+                for data in hass.data.get(DOMAIN, {}).values()
+                if isinstance(data, dict) and DATA_MANAGER in data
+            ]
+        }
+
+    if not hass.services.has_service(DOMAIN, "list_doorbells"):
+        hass.services.async_register(
+            DOMAIN,
+            "list_doorbells",
+            async_handle_list_doorbells,
             supports_response=SupportsResponse.ONLY,
         )
 

@@ -16,6 +16,11 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .const import (
+    AUDIO_URL_PREFIX,
+    CONF_ALERT_ENABLED,
+    CONF_ALERT_SOUND_URL,
+    CONF_ALERT_SPEAKERS,
+    CONF_ALERT_VOLUME,
     CONF_AUTO_OPEN_TARGETS,
     CONF_CAMERA_ENTITY,
     CONF_DASHBOARD_PATH,
@@ -32,6 +37,9 @@ from .const import (
     CONF_NOTIFY_SERVICES,
     CONF_NOTIFY_TAG,
     CONF_NOTIFY_TITLE,
+    CONF_TARGET_SOUND_ENABLED,
+    CONF_TARGET_SOUND_URL,
+    CONF_TARGET_SOUND_VOLUME,
     CONF_TALKBACK_ENABLED,
     CONF_UNIFI_API_KEY,
     CONF_UNIFI_API_KEY_SECRET,
@@ -51,6 +59,10 @@ from .const import (
     DEFAULT_NOTIFY_MESSAGE,
     DEFAULT_NOTIFY_TAG,
     DEFAULT_NOTIFY_TITLE,
+    DEFAULT_ALERT_ENABLED,
+    DEFAULT_ALERT_VOLUME,
+    DEFAULT_TARGET_SOUND_ENABLED,
+    DEFAULT_TARGET_SOUND_VOLUME,
     DEFAULT_TALKBACK_ENABLED,
     DEFAULT_VERIFY_SSL,
     EVENT_UNIFI_DOORBELL,
@@ -58,6 +70,7 @@ from .const import (
     SECRET_PREFIX,
     UNIFI_MODE_SIMPLE,
     UNIFI_MODE_STANDALONE,
+    normalize_entity_ids,
     normalize_notify_services,
 )
 from .talkback import TalkbackSession
@@ -182,6 +195,59 @@ class DoorbellLiveManager:
     def notify_color(self) -> str:
         return str(self.config.get(CONF_NOTIFY_COLOR) or DEFAULT_NOTIFY_COLOR)
 
+    @property
+    def target_sound_enabled(self) -> bool:
+        return bool(
+            self.config.get(CONF_TARGET_SOUND_ENABLED, DEFAULT_TARGET_SOUND_ENABLED)
+        )
+
+    @property
+    def target_sound_url(self) -> str:
+        return str(self.config.get(CONF_TARGET_SOUND_URL) or "")
+
+    @property
+    def target_sound_volume(self) -> float:
+        try:
+            value = float(
+                self.config.get(
+                    CONF_TARGET_SOUND_VOLUME, DEFAULT_TARGET_SOUND_VOLUME
+                )
+            )
+        except (TypeError, ValueError):
+            return DEFAULT_TARGET_SOUND_VOLUME
+        return min(1.0, max(0.0, value))
+
+    @property
+    def alert_enabled(self) -> bool:
+        return bool(self.config.get(CONF_ALERT_ENABLED, DEFAULT_ALERT_ENABLED))
+
+    @property
+    def alert_speakers(self) -> list[str]:
+        return normalize_entity_ids(self.config.get(CONF_ALERT_SPEAKERS, []))
+
+    @property
+    def alert_sound_url(self) -> str:
+        return str(self.config.get(CONF_ALERT_SOUND_URL) or "")
+
+    @property
+    def alert_volume(self) -> float:
+        try:
+            value = float(self.config.get(CONF_ALERT_VOLUME, DEFAULT_ALERT_VOLUME))
+        except (TypeError, ValueError):
+            return DEFAULT_ALERT_VOLUME
+        return min(1.0, max(0.0, value))
+
+    def _absolute_media_url(self, url: str) -> str:
+        """Make a stored /local/ URL usable by external media players."""
+        value = str(url or "").strip()
+        if not value:
+            return ""
+        if value.startswith(("http://", "https://")):
+            return value
+        if value.startswith(AUDIO_URL_PREFIX) and self.external_base_url:
+            return f"{self.external_base_url}{value}"
+        return value
+
     def public_config(self) -> dict[str, Any]:
         """Return non-sensitive config safe to send to the browser card."""
         return {
@@ -272,6 +338,54 @@ class DoorbellLiveManager:
                     "Failed to send doorbell notification via %s: %s", service, err
                 )
 
+    async def async_send_speaker_alert(self) -> None:
+        """Play the configured alert MP3 on selected HA media_player entities."""
+        if not self.alert_enabled:
+            return
+        speakers = self.alert_speakers
+        if not speakers:
+            _LOGGER.debug(
+                "Speaker alert is enabled but no media_player is configured"
+            )
+            return
+        url = self._absolute_media_url(self.alert_sound_url)
+        if not url:
+            _LOGGER.debug("Speaker alert is enabled but no MP3 is configured")
+            return
+
+        for entity_id in speakers:
+            if self.hass.states.get(entity_id) is None:
+                _LOGGER.warning(
+                    "Speaker alert target %s is not available", entity_id
+                )
+                continue
+            try:
+                await self.hass.services.async_call(
+                    "media_player",
+                    "volume_set",
+                    {"entity_id": entity_id, "volume_level": self.alert_volume},
+                    blocking=False,
+                )
+            except Exception as err:  # pragma: no cover - player dependent
+                _LOGGER.debug(
+                    "Could not set volume on %s: %s", entity_id, err
+                )
+            try:
+                await self.hass.services.async_call(
+                    "media_player",
+                    "play_media",
+                    {
+                        "entity_id": entity_id,
+                        "media_content_id": url,
+                        "media_content_type": "music",
+                    },
+                    blocking=False,
+                )
+            except Exception as err:  # pragma: no cover - player dependent
+                _LOGGER.warning(
+                    "Failed to play doorbell alert on %s: %s", entity_id, err
+                )
+
     async def async_fire_unifi_doorbell(
         self,
         *,
@@ -284,16 +398,28 @@ class DoorbellLiveManager:
         configured in the integration options.
         """
         event_targets = self.auto_open_targets if targets is None else targets
+        target_sound_url = ""
+        target_sound_volume = 0.0
+        if self.target_sound_enabled and self.target_sound_url:
+            # Keep this relative for the browser card. The card runs inside HA,
+            # so /local/... works on both internal and external hostnames.
+            target_sound_url = self.target_sound_url
+            target_sound_volume = self.target_sound_volume
         event_data = {
+            # Lets multiple cards on one dashboard play a ring only once.
+            "event_id": secrets.token_hex(8),
             "entry_id": self.entry.entry_id,
             "camera_entity": self.camera_entity,
             "dashboard_path": self.dashboard_path,
             "external_base_url": self.external_base_url,
             "targets": event_targets,
             "source": source,
+            "target_sound_url": target_sound_url,
+            "target_sound_volume": target_sound_volume,
         }
         self.hass.bus.async_fire(EVENT_UNIFI_DOORBELL, event_data)
         await self.async_send_notification()
+        await self.async_send_speaker_alert()
         return event_data
 
     def _api_key(self) -> str:

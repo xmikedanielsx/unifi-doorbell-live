@@ -81,6 +81,7 @@ action:
 
   - action: doorbell_live.unifi_protect_doorbell
     data:
+      camera_entity: !input camera_entity
       targets: "{{ _auto_open_targets }}"
       source: unifi_protect_doorbell
 

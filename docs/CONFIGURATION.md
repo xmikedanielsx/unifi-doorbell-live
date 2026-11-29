@@ -134,6 +134,41 @@ notify_color: "#03A9F4"
 
 The deep link `/doorbell-main?doorbell=1` is built automatically from `dashboard_path`.
 
+## Sounds
+
+There are two separate sound paths. Upload the MP3 in the integration options to copy it into `/config/www/doorbell_live`. The stored URL is returned in the doorbell event for browser targets and sent to HA speakers for alerts.
+
+```yaml
+target_sound_enabled: false
+target_sound_url: /local/doorbell_live/target_sound-example.mp3
+target_sound_volume: 0.8
+
+alert_enabled: false
+alert_speakers:
+  - media_player.kitchen_speaker
+alert_sound_url: /local/doorbell_live/alert_sound-example.mp3
+alert_volume: 0.8
+```
+
+- `target_sound_enabled`: controls the **Doorbell target sound** switch. When enabled, the card on each allowlisted auto-open target plays `target_sound_url`. Browsers may require one prior tap/click on the dashboard before they allow unmuted playback.
+- `alert_enabled`: controls the **Doorbell speaker alerts** switch. When enabled, HA calls `media_player.volume_set` and `media_player.play_media` on every entity in `alert_speakers`.
+- `alert_speakers`: one or more HA `media_player` entity IDs. Some speakers need an absolute URL; set `external_base_url` so the relative `/local/...` URL is expanded.
+- MP3s are static files under HA's `www` folder. They are not camera streams and are not secret, so do not put sensitive audio in them.
+
+## Multiple doorbells
+
+In Simple mode, choose **Discover doorbells** when adding the integration. It finds UniFi Protect doorbell cameras and creates one hub per selected camera. Each hub keeps its own notification settings, sound files, switches, and auto-open targets.
+
+To fire only one doorbell, add `camera_entity` or `entry_id` to the service call:
+
+```yaml
+action: doorbell_live.unifi_protect_doorbell
+data:
+  camera_entity: camera.front_door
+```
+
+Use `doorbell_live.list_doorbells` to see the configured hubs and their entry IDs. Add `entry_id` to the card YAML when several doorbells share one dashboard.
+
 ## Testing
 
 Call:

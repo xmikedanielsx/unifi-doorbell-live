@@ -21,10 +21,17 @@ from .manager import DoorbellLiveError, DoorbellLiveManager
 
 
 def _manager_for(hass: HomeAssistant, message: dict) -> DoorbellLiveManager:
-    entry_id = message.get("entry_id")
+    entry_id = str(message.get("entry_id") or "").strip()
+    camera_entity = str(message.get("camera_entity") or "").strip()
     entries = hass.data.get(DOMAIN, {})
     if entry_id and entry_id in entries and DATA_MANAGER in entries[entry_id]:
         return entries[entry_id][DATA_MANAGER]
+    for data in entries.values():
+        if not isinstance(data, dict) or DATA_MANAGER not in data:
+            continue
+        manager = data[DATA_MANAGER]
+        if camera_entity and manager.camera_entity == camera_entity:
+            return manager
     for data in entries.values():
         if isinstance(data, dict) and DATA_MANAGER in data:
             return data[DATA_MANAGER]
@@ -35,7 +42,13 @@ def _client_id(connection, message: dict) -> str:
     return str(message.get("client_id") or getattr(connection, "user_id", "") or "unknown")
 
 
-@websocket_api.websocket_command({vol.Required("type"): WS_CONFIG})
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): WS_CONFIG,
+        vol.Optional("entry_id"): cv.string,
+        vol.Optional("camera_entity"): cv.string,
+    }
+)
 @websocket_api.async_response
 async def ws_config(hass: HomeAssistant, connection, message: dict) -> None:
     manager = _manager_for(hass, message)
@@ -47,6 +60,8 @@ async def ws_config(hass: HomeAssistant, connection, message: dict) -> None:
         vol.Required("type"): WS_REGISTER_CLIENT,
         vol.Required("client_id"): cv.string,
         vol.Optional("name", default=""): cv.string,
+        vol.Optional("entry_id"): cv.string,
+        vol.Optional("camera_entity"): cv.string,
     }
 )
 @websocket_api.async_response
@@ -57,7 +72,13 @@ async def ws_register_client(hass: HomeAssistant, connection, message: dict) -> 
     connection.send_result(message["id"], {"ok": True, "client": client})
 
 
-@websocket_api.websocket_command({vol.Required("type"): WS_LIST_CLIENTS})
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): WS_LIST_CLIENTS,
+        vol.Optional("entry_id"): cv.string,
+        vol.Optional("camera_entity"): cv.string,
+    }
+)
 @websocket_api.async_response
 async def ws_list_clients(hass: HomeAssistant, connection, message: dict) -> None:
     if not connection.user.is_admin:
@@ -71,6 +92,8 @@ async def ws_list_clients(hass: HomeAssistant, connection, message: dict) -> Non
     {
         vol.Required("type"): WS_TALK_START,
         vol.Optional("client_id", default=""): cv.string,
+        vol.Optional("entry_id"): cv.string,
+        vol.Optional("camera_entity"): cv.string,
     }
 )
 @websocket_api.async_response
@@ -95,6 +118,8 @@ async def ws_talk_start(hass: HomeAssistant, connection, message: dict) -> None:
         vol.Required("session_id"): cv.string,
         vol.Required("chunk"): cv.string,
         vol.Optional("client_id", default=""): cv.string,
+        vol.Optional("entry_id"): cv.string,
+        vol.Optional("camera_entity"): cv.string,
     }
 )
 @websocket_api.async_response
@@ -118,6 +143,8 @@ async def ws_talk_chunk(hass: HomeAssistant, connection, message: dict) -> None:
         vol.Required("type"): WS_TALK_STOP,
         vol.Optional("session_id", default=""): cv.string,
         vol.Optional("client_id", default=""): cv.string,
+        vol.Optional("entry_id"): cv.string,
+        vol.Optional("camera_entity"): cv.string,
     }
 )
 @websocket_api.async_response
