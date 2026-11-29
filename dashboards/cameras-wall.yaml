@@ -1,0 +1,31 @@
+# Optional camera-wall dashboard with the doorbell modal.
+# Requires custom-cards/surveillance-card if you enable that card.
+
+title: Cameras
+path: cameras
+icon: mdi:security
+views:
+  - title: Cameras
+    path: live
+    icon: mdi:view-grid
+    cards:
+      - type: custom:doorbell-live-card
+        camera_entity: camera.front_door_high
+        title: Front Door
+        target_id: cameras-wall
+        target_name: Cameras wall browser
+        default_muted: true
+        show_meters: true
+
+      # Uncomment after installing custom-cards/surveillance-card.
+      # - type: custom:surveillance-card
+      #   camera_view: live
+      #   thumb_position: left
+      #   thumb_interval: 10
+      #   update_interval: 1
+      #   show_capture_buttons: false
+      #   focus_motion: true
+      #   cameras:
+      #     - entity: camera.front_door_high
+      #     - entity: camera.driveway
+      #     - entity: camera.garage

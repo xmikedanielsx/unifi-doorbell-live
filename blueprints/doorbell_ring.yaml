@@ -1,0 +1,116 @@
+blueprint:
+  name: Doorbell Live - Ring
+  description: Snapshot, notify with a dashboard deep link, fire Doorbell Live, and announce.
+  domain: automation
+  input:
+    event_type:
+      name: UniFi event type
+      default: event.received
+      selector:
+        text:
+    camera_entity:
+      name: Doorbell camera
+      selector:
+        entity:
+          domain: camera
+    snapshot_path:
+      name: Snapshot path
+      default: /config/www/doorbell.jpg
+      selector:
+        text:
+    dashboard_path:
+      name: Doorbell dashboard path
+      default: /dashboard-doorbell
+      selector:
+        text:
+    notify_service:
+      name: Notification service
+      description: Example notify.mobile_app_example. Leave blank to skip notifications.
+      default: ""
+      selector:
+        text:
+    auto_open_targets:
+      name: Auto-open targets
+      description: Comma-separated registered client IDs. Leave blank to use configured targets.
+      default: ""
+      selector:
+        text:
+    announcement_player:
+      name: Announcement player
+      default: ""
+      selector:
+        entity:
+          domain: media_player
+    announcement_url:
+      name: Announcement URL
+      default: /local/doorbell-announcement.mp3
+      selector:
+        text:
+    announcement_volume:
+      name: Announcement volume percent
+      default: 75
+      selector:
+        number:
+          min: 1
+          max: 100
+          step: 1
+          mode: slider
+
+variables:
+  _notify_service: !input notify_service
+  _dashboard_path: !input dashboard_path
+  _auto_open_targets: !input auto_open_targets
+  _announcement_player: !input announcement_player
+  _announcement_url: !input announcement_url
+  _announcement_volume: !input announcement_volume
+
+trigger:
+  - platform: event
+    event_type: !input event_type
+    event_data:
+      event_type: ring
+
+condition: []
+
+action:
+  - action: camera.snapshot
+    target:
+      entity_id: !input camera_entity
+    data:
+      filename: !input snapshot_path
+
+  - action: doorbell_live.ring
+    data:
+      targets: "{{ _auto_open_targets }}"
+      source: front_door_ring
+
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ (_notify_service | default('', true)) | length > 0 }}"
+        sequence:
+          - action: !input notify_service
+            data:
+              title: Someone is at the door
+              message: Tap to open the live doorbell feed
+              data:
+                url: "{{ _dashboard_path }}?ring=1"
+                clickAction: "{{ _dashboard_path }}?ring=1"
+                actions:
+                  - action: URI
+                    title: Open Doorbell
+                    uri: "{{ _dashboard_path }}?ring=1"
+
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ (_announcement_player | default('', true)) | length > 0 }}"
+        sequence:
+          - action: music_assistant.play_announcement
+            target:
+              entity_id: !input announcement_player
+            data:
+              url: "{{ _announcement_url }}"
+              announce_volume: "{{ _announcement_volume }}"
+
+mode: single

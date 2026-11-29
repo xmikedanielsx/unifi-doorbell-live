@@ -1,0 +1,23 @@
+ring:
+  name: Ring
+  description: Fire the Doorbell Live ring event so approved dashboards open automatically.
+  fields:
+    targets:
+      name: Auto-open targets
+      description: Optional list of registered client IDs. Omit to use the configured auto-open targets.
+      required: false
+      example: "[kitchen-tablet, office-browser]"
+      selector:
+        object:
+    source:
+      name: Source
+      description: Informational source label stored in the event.
+      required: false
+      default: automation
+      example: front_door_doorbell
+      selector:
+        text:
+list_clients:
+  name: List clients
+  description: Return registered browser/tablet client IDs for auto-open targeting.
+  fields: {}

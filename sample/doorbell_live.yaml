@@ -1,0 +1,31 @@
+# Copy to /config/doorbell_live.yaml
+# Use !secret for anything sensitive. Values are resolved from /config/secrets.yaml.
+
+mode: proxied
+name: Front Door
+camera_entity: camera.front_door_high
+
+# Relative dashboard path. The card adds ?ring=1 for notification deep links.
+dashboard_path: /dashboard-doorbell
+
+# Required for notification URLs.
+external_base_url: https://ha.example.com
+
+# UniFi Protect console as seen from the Home Assistant host.
+unifi_console_url: !secret unifi_console_url
+unifi_camera_id: !secret unifi_camera_id
+unifi_api_key_secret: unifi_protect_api
+
+talkback_enabled: true
+verify_ssl: false
+
+# Client IDs registered by the card. Add only devices that should auto-pop.
+auto_open_targets:
+  - kitchen-tablet
+  - entry-tablet
+
+# Optional. Leave blank to let HA find ffmpeg.
+ffmpeg_path: ""
+
+default_muted: true
+show_meters: true

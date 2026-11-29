@@ -1,0 +1,272 @@
+"""Runtime manager for Doorbell Live."""
+
+from __future__ import annotations
+
+import base64
+import binascii
+from pathlib import Path
+import secrets
+from typing import Any
+
+import yaml
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.storage import Store
+
+from .const import (
+    CONF_AUTO_OPEN_TARGETS,
+    CONF_CAMERA_ENTITY,
+    CONF_DASHBOARD_PATH,
+    CONF_DEFAULT_MUTED,
+    CONF_EXTERNAL_BASE_URL,
+    CONF_FFMPEG_PATH,
+    CONF_MODE,
+    CONF_SHOW_METERS,
+    CONF_TALKBACK_ENABLED,
+    CONF_UNIFI_API_KEY,
+    CONF_UNIFI_API_KEY_SECRET,
+    CONF_UNIFI_CAMERA_ID,
+    CONF_UNIFI_CONSOLE_URL,
+    CONF_VERIFY_SSL,
+    DATA_CLIENTS,
+    DEFAULT_DASHBOARD_PATH,
+    DEFAULT_MUTED,
+    DEFAULT_MODE,
+    DEFAULT_SHOW_METERS,
+    DEFAULT_TALKBACK_ENABLED,
+    DEFAULT_VERIFY_SSL,
+    EVENT_RING,
+    EVENT_TALK_STATE,
+    SECRET_PREFIX,
+)
+from .talkback import TalkbackSession
+from .unifi import UniFiTalkbackError, async_create_talkback_session
+
+
+class DoorbellLiveError(Exception):
+    """Base class for manager errors."""
+
+
+def _read_secret_file(hass: HomeAssistant, name: str) -> str | None:
+    path = Path(hass.config.path("secrets.yaml"))
+    if not path.exists():
+        return None
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except Exception:
+        return None
+    if isinstance(data, dict):
+        value = data.get(name)
+        return str(value) if value is not None else None
+    return None
+
+
+class DoorbellLiveManager:
+    """Holds config, client registry, and active talkback sessions."""
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        self.hass = hass
+        self.entry = entry
+        self.config: dict[str, Any] = {**entry.data, **entry.options}
+        self.clients: dict[str, dict[str, Any]] = {}
+        self.talkbacks: dict[str, TalkbackSession] = {}
+        self._store = Store(hass, 1, f"doorbell_live.clients.{entry.entry_id}")
+
+    async def async_load(self) -> None:
+        stored = await self._store.async_load()
+        if isinstance(stored, dict):
+            self.clients = {
+                str(key): dict(value) for key, value in stored.items() if isinstance(value, dict)
+            }
+
+    async def async_unload(self) -> None:
+        for session_id in list(self.talkbacks):
+            await self.async_stop_talkback(session_id=session_id)
+
+    @property
+    def camera_entity(self) -> str:
+        return str(self.config.get(CONF_CAMERA_ENTITY) or "")
+
+    @property
+    def dashboard_path(self) -> str:
+        return str(self.config.get(CONF_DASHBOARD_PATH) or DEFAULT_DASHBOARD_PATH)
+
+    @property
+    def external_base_url(self) -> str:
+        return str(self.config.get(CONF_EXTERNAL_BASE_URL) or "").rstrip("/")
+
+    @property
+    def mode(self) -> str:
+        return str(self.config.get(CONF_MODE) or DEFAULT_MODE)
+
+    @property
+    def auto_open_targets(self) -> list[str]:
+        value = self.config.get(CONF_AUTO_OPEN_TARGETS) or []
+        if isinstance(value, str):
+            return [item.strip() for item in value.split(",") if item.strip()]
+        if isinstance(value, (list, tuple, set)):
+            return [str(item).strip() for item in value if str(item).strip()]
+        return []
+
+    @property
+    def talkback_enabled(self) -> bool:
+        return bool(self.config.get(CONF_TALKBACK_ENABLED, DEFAULT_TALKBACK_ENABLED))
+
+    def public_config(self) -> dict[str, Any]:
+        """Return non-sensitive config safe to send to the browser card."""
+        return {
+            "entry_id": self.entry.entry_id,
+            "name": self.config.get("name", "Doorbell Live"),
+            "mode": self.mode,
+            "camera_entity": self.camera_entity,
+            "dashboard_path": self.dashboard_path,
+            "external_base_url": self.external_base_url,
+            "talkback_enabled": self.talkback_enabled,
+            "auto_open_targets": self.auto_open_targets,
+            "default_muted": bool(self.config.get(CONF_DEFAULT_MUTED, DEFAULT_MUTED)),
+            "show_meters": bool(self.config.get(CONF_SHOW_METERS, DEFAULT_SHOW_METERS)),
+        }
+
+    def register_client(self, client_id: str, name: str, user_id: str | None) -> dict[str, Any]:
+        """Register or refresh a browser client."""
+        client_id = str(client_id).strip()
+        if not client_id:
+            raise DoorbellLiveError("client_id is required")
+        client = {
+            "client_id": client_id,
+            "name": str(name or client_id).strip(),
+            "user_id": user_id,
+            "last_seen": self.hass.config.time_zone,
+        }
+        self.clients[client_id] = client
+        self._store.async_delay_save(lambda: self.clients, 30)
+        return client
+
+    def list_clients(self) -> list[dict[str, Any]]:
+        return sorted(self.clients.values(), key=lambda item: str(item.get("name", "")))
+
+    def fire_ring(
+        self,
+        *,
+        targets: list[str] | None = None,
+        source: str = "automation",
+    ) -> dict[str, Any]:
+        """Fire the ring event consumed by the custom card."""
+        event_targets = self.auto_open_targets if targets is None else targets
+        event_data = {
+            "entry_id": self.entry.entry_id,
+            "camera_entity": self.camera_entity,
+            "dashboard_path": self.dashboard_path,
+            "external_base_url": self.external_base_url,
+            "targets": event_targets,
+            "source": source,
+        }
+        self.hass.bus.async_fire(EVENT_RING, event_data)
+        return event_data
+
+    def _api_key(self) -> str:
+        direct = self.config.get(CONF_UNIFI_API_KEY)
+        if isinstance(direct, str) and direct.strip():
+            value = direct.strip()
+        else:
+            secret_name = self.config.get(CONF_UNIFI_API_KEY_SECRET)
+            if isinstance(secret_name, str) and secret_name.strip():
+                name = secret_name.strip()
+                if name.startswith(SECRET_PREFIX):
+                    name = name[len(SECRET_PREFIX) :].strip()
+                value = _read_secret_file(self.hass, name) or ""
+            else:
+                value = ""
+        if value.startswith(SECRET_PREFIX):
+            value = _read_secret_file(self.hass, value[len(SECRET_PREFIX) :].strip()) or ""
+        return value
+
+    async def async_start_talkback(self, client_id: str) -> dict[str, Any]:
+        """Create a UniFi talkback session and start the local encoder."""
+        if not self.talkback_enabled:
+            raise DoorbellLiveError("Talkback is disabled in the integration options")
+
+        console_url = str(self.config.get(CONF_UNIFI_CONSOLE_URL) or "").strip()
+        camera_id = str(self.config.get(CONF_UNIFI_CAMERA_ID) or "").strip()
+        api_key = self._api_key()
+        verify_ssl = bool(self.config.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL))
+        ffmpeg_path = str(self.config.get(CONF_FFMPEG_PATH) or "").strip() or None
+
+        try:
+            info = await async_create_talkback_session(
+                self.hass,
+                console_url=console_url,
+                camera_id=camera_id,
+                api_key=api_key,
+                verify_ssl=verify_ssl,
+            )
+        except UniFiTalkbackError as err:
+            raise DoorbellLiveError(str(err)) from err
+
+        session_id = secrets.token_urlsafe(18)
+        session = TalkbackSession(
+            session_id=session_id,
+            rtp_url=info.rtp_url,
+            sampling_rate=info.sampling_rate,
+            ffmpeg_path=ffmpeg_path,
+        )
+        await session.async_start()
+        self.talkbacks[session_id] = session
+        self.hass.bus.async_fire(
+            EVENT_TALK_STATE,
+            {
+                "entry_id": self.entry.entry_id,
+                "client_id": client_id,
+                "session_id": session_id,
+                "state": "talking",
+            },
+        )
+        return {"session_id": session_id, "sampling_rate": info.sampling_rate}
+
+    async def async_write_talkback(
+        self,
+        *,
+        session_id: str,
+        client_id: str,
+        chunk: str,
+    ) -> None:
+        session = self.talkbacks.get(session_id)
+        if session is None:
+            raise DoorbellLiveError("Unknown talkback session")
+        owner = self.hass.data.get(DATA_CLIENTS, {}).get(session_id)
+        if owner and owner != client_id:
+            raise DoorbellLiveError("Talkback session belongs to another client")
+        try:
+            pcm = base64.b64decode(chunk, validate=True)
+        except (binascii.Error, ValueError) as err:
+            raise DoorbellLiveError("Invalid audio chunk") from err
+        await session.async_write(pcm)
+
+    async def async_stop_talkback(self, *, session_id: str | None = None, client_id: str | None = None) -> None:
+        if session_id:
+            session_ids = [session_id] if session_id in self.talkbacks else []
+        elif client_id:
+            session_ids = [
+                key for key, value in self.hass.data.get(DATA_CLIENTS, {}).items() if value == client_id
+            ]
+        else:
+            session_ids = list(self.talkbacks)
+
+        for key in session_ids:
+            session = self.talkbacks.pop(key, None)
+            self.hass.data.get(DATA_CLIENTS, {}).pop(key, None)
+            if session is None:
+                continue
+            await session.async_close()
+            self.hass.bus.async_fire(
+                EVENT_TALK_STATE,
+                {
+                    "entry_id": self.entry.entry_id,
+                    "client_id": client_id,
+                    "session_id": key,
+                    "state": "idle",
+                },
+            )
+
+    def bind_session(self, session_id: str, client_id: str) -> None:
+        self.hass.data.setdefault(DATA_CLIENTS, {})[session_id] = client_id

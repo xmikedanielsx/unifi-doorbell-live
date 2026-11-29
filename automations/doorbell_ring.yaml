@@ -1,0 +1,37 @@
+alias: Front doorbell ring
+trigger:
+  - platform: event
+    event_type: event.received
+    event_data:
+      event_type: ring
+condition: []
+action:
+  - action: camera.snapshot
+    target:
+      entity_id: camera.front_door_high
+    data:
+      filename: /config/www/doorbell.jpg
+
+  - action: doorbell_live.ring
+    data:
+      source: front_door_ring
+
+  - action: notify.mobile_app_example
+    data:
+      title: Someone is at the door
+      message: Tap to open the live doorbell feed
+      data:
+        url: /dashboard-doorbell?ring=1
+        clickAction: /dashboard-doorbell?ring=1
+        actions:
+          - action: URI
+            title: Open Doorbell
+            uri: /dashboard-doorbell?ring=1
+
+  - action: music_assistant.play_announcement
+    target:
+      entity_id: media_player.whole_house
+    data:
+      url: https://ha.example.com/local/doorbell-announcement.mp3
+      announce_volume: 75
+mode: single

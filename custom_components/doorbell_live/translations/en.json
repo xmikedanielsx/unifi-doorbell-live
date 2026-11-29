@@ -1,0 +1,64 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Doorbell Live",
+        "description": "Configure the HA-hosted doorbell dashboard, stream, and talkback bridge.",
+        "data": {
+          "name": "Name",
+          "mode": "Mode",
+          "camera_entity": "Camera entity",
+          "dashboard_path": "Dashboard path",
+          "external_base_url": "External base URL",
+          "unifi_console_url": "UniFi console URL",
+          "unifi_camera_id": "UniFi camera ID",
+          "unifi_api_key": "UniFi API key",
+          "unifi_api_key_secret": "UniFi API key secret name",
+          "talkback_enabled": "Enable talkback",
+          "auto_open_targets": "Auto-open targets (comma separated client IDs)",
+          "ffmpeg_path": "ffmpeg path",
+          "verify_ssl": "Verify UniFi SSL certificate",
+          "default_muted": "Start camera muted",
+          "show_meters": "Show audio and mic meters"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This camera is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Doorbell Live options",
+        "data": {
+          "name": "Name",
+          "mode": "Mode",
+          "camera_entity": "Camera entity",
+          "dashboard_path": "Dashboard path",
+          "external_base_url": "External base URL",
+          "unifi_console_url": "UniFi console URL",
+          "unifi_camera_id": "UniFi camera ID",
+          "unifi_api_key": "UniFi API key",
+          "unifi_api_key_secret": "UniFi API key secret name",
+          "talkback_enabled": "Enable talkback",
+          "auto_open_targets": "Auto-open targets (comma separated client IDs)",
+          "ffmpeg_path": "ffmpeg path",
+          "verify_ssl": "Verify UniFi SSL certificate",
+          "default_muted": "Start camera muted",
+          "show_meters": "Show audio and mic meters"
+        }
+      }
+    }
+  },
+  "selector": {
+    "mode": {
+      "options": {
+        "auto": "Auto",
+        "local": "Local",
+        "proxied": "Public proxied URL",
+        "cloud": "Home Assistant Cloud"
+      }
+    }
+  }
+}
