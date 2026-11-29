@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.7
+
+- Fixed the integration options dialog on newer Home Assistant versions.
+
 ## 1.1.6
 
 - Added built-in Home Assistant notifications sent by `doorbell_live.unifi_protect_doorbell`.
