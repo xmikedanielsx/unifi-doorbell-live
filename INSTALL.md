@@ -1,4 +1,4 @@
-# Install Guide (HACS) — from scratch
+# Install Guide (HACS / Marketplace) — from scratch
 
 This guide installs both parts of the project:
 
@@ -9,9 +9,11 @@ It also installs **Browser Mod**, which is required for no-tap push from any das
 
 New installs use one hidden helper dashboard with URL path `/unifi-doorbells`. Adding the card to your own dashboards is optional.
 
+> **Install method:** Both parts install through **HACS**. On newer Home Assistant versions the same interface appears as **Settings → Marketplace** with **Add from link**; older versions use **HACS → Custom repositories**. Either path installs the same repositories, and Step 1 shows both.
+
 > **How to read this guide**
 >
-> - **USER ACTION** means you must do it in Home Assistant, HACS, or on the tablet/phone. It cannot be done from the server side.
+> - **USER ACTION** means you must do it in Home Assistant, HACS/Marketplace, or on the tablet/phone. It cannot be done from the server side.
 > - **EXPECTED RESULT** tells you what you should see before moving on.
 >
 > Generic examples in this guide (`camera.front_door`, `0123456789abcdef0123456789abcdef`, `https://ha.example.com`) are placeholders. Replace them with your own values. Never paste a real API key, token, or internal URL into public docs or issues.
@@ -22,7 +24,7 @@ New installs use one hidden helper dashboard with URL path `/unifi-doorbells`. A
 
 You need:
 
-- Home Assistant with **HACS** installed.
+- Home Assistant with **HACS** available (shown as **Settings → Marketplace** on newer versions).
 - An admin account in Home Assistant.
 - A UniFi Protect doorbell camera exposed to Home Assistant.
 - **HTTPS** for the browser that will use the microphone. Localhost is also allowed. Plain HTTP (for example a direct internal IP) disables microphone and speaker selection.
@@ -70,7 +72,7 @@ Browser Mod is only used for browser registration and navigation. Leave its **en
 
 ## Step 2 — Verify the card resource
 
-HACS normally adds the card resource automatically.
+Marketplace/HACS normally adds the card resource automatically.
 
 **USER ACTION**
 
@@ -432,7 +434,7 @@ Use this to strip this project from a Home Assistant install, for example before
    - If either file remains, the next restart silently re-imports the old settings and blocks a fresh UI setup.
 6. **Remove uploaded sounds** by deleting `/config/www/doorbell_live` with File Editor, Studio Code Server, or the Terminal add-on. HACS does not remove this folder.
 7. **Remove any diagnostic helpers** you created during testing under **Settings → Devices & services → Helpers**. Removing only the entity registry entry is not enough; delete the helper itself.
-8. **Uninstall both HACS repositories**:
+8. **Uninstall both repositories**:
    - Uninstall **UniFi Protect Doorbell Live** and **UniFi Protect Doorbell Live Card**.
    - Remove their entries from **Settings → Marketplace → Add from link** or HACS **Custom repositories**, depending on your UI.
 9. **Deregister Browser Mod browsers** that were registered for this project:
@@ -450,4 +452,4 @@ Use this to strip this project from a Home Assistant install, for example before
 10. **Restart Home Assistant**. This clears in-memory services and restored states.
 11. Optional: remove `/config/www/doorbell.jpg` only if no other automation writes or uses it.
 
-**EXPECTED RESULT:** No `doorbell_live` config entries, services, dashboards, resources, automations, helpers, HACS repositories, YAML config file/marker, uploaded sound folder, or Browser Mod devices for this project remain.
+**EXPECTED RESULT:** No `doorbell_live` config entries, services, dashboards, resources, automations, helpers, Marketplace/HACS repositories, YAML config file/marker, uploaded sound folder, or Browser Mod devices for this project remain.
