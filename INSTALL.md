@@ -35,27 +35,36 @@ Choose one setup mode now:
 
 ---
 
-## Step 1 — Add the repositories in HACS
+## Step 1 — Add the repositories (HACS / Marketplace)
 
 **USER ACTION**
 
-1. Open **HACS** in Home Assistant.
-2. Open the three-dot menu and choose **Custom repositories**.
-3. Add the integration:
-   - Repository: `xmikedanielsx/unifi-doorbell-live`
-   - Category: **Integration**
-4. Add the card:
-   - Repository: `xmikedanielsx/unifi-doorbell-live-card`
-   - Category: **Dashboard/Plugin** (some versions call this **Lovelace**)
-5. Install **Browser Mod** from the HACS default store. If it is not listed, add `thomasloven/hass-browser_mod` as an **Integration** custom repository and install it.
-6. Restart Home Assistant when prompted.
-7. Reload the browser after the restart.
+Use the flow that matches your Home Assistant version:
 
-On newer Home Assistant versions, HACS may appear as **Settings → Marketplace** with **Add from link**. The same repository URLs apply.
+- **New Marketplace UI:** go to **Settings → Marketplace** and use **Add from link**.
+- **Older HACS UI:** open **HACS** and use the three-dot menu → **Custom repositories**.
+
+Add both repositories:
+
+| Repository | Category |
+| --- | --- |
+| `xmikedanielsx/unifi-doorbell-live` | **Integration** |
+| `xmikedanielsx/unifi-doorbell-live-card` | **Dashboard/Plugin** (called **Lovelace** in some versions) |
+
+For each repository:
+
+1. Paste the URL into **Add from link** (or **Custom repositories**) and choose the category from the table above.
+2. Add it, then find it in the list and click **Install** / **Download**.
+
+Then:
+
+1. Install **Browser Mod** from the default store (search for **Browser Mod**). If it is not listed, add `thomasloven/hass-browser_mod` as an **Integration** repository the same way and install it.
+2. Restart Home Assistant when prompted.
+3. Reload the browser after the restart.
 
 Browser Mod is only used for browser registration and navigation. Leave its **enable camera entity** and **enable go2rtc using WHIP** options **off**; this card uses the Home Assistant camera stream directly.
 
-**EXPECTED RESULT:** HACS lists all three repositories as installed. No `doorbell_live` errors appear in **Settings → System → Logs**.
+**EXPECTED RESULT:** The Marketplace/HACS list shows all three repositories as installed. No `doorbell_live` errors appear in **Settings → System → Logs**.
 
 ---
 
@@ -425,7 +434,7 @@ Use this to strip this project from a Home Assistant install, for example before
 7. **Remove any diagnostic helpers** you created during testing under **Settings → Devices & services → Helpers**. Removing only the entity registry entry is not enough; delete the helper itself.
 8. **Uninstall both HACS repositories**:
    - Uninstall **UniFi Protect Doorbell Live** and **UniFi Protect Doorbell Live Card**.
-   - Remove their custom repository entries from HACS **Custom repositories**.
+   - Remove their entries from **Settings → Marketplace → Add from link** or HACS **Custom repositories**, depending on your UI.
 9. **Deregister Browser Mod browsers** that were registered for this project:
    - If **Auto-register** is on, turn it off first, or active browsers will be recreated.
    - In the Browser Mod panel, unregister the target browser, or call:
