@@ -48,10 +48,10 @@ Use the flow that matches your Home Assistant version:
 
 Add both repositories:
 
-| Repository | Category |
+| Repository URL | Category |
 | --- | --- |
-| [xmikedanielsx/unifi-doorbell-live](https://github.com/xmikedanielsx/unifi-doorbell-live) | **Integration** |
-| [xmikedanielsx/unifi-doorbell-live-card](https://github.com/xmikedanielsx/unifi-doorbell-live-card) | **Dashboard/Plugin** (called **Lovelace** in some versions) |
+| [https://github.com/xmikedanielsx/unifi-doorbell-live](https://github.com/xmikedanielsx/unifi-doorbell-live) | **Integration** |
+| [https://github.com/xmikedanielsx/unifi-doorbell-live-card](https://github.com/xmikedanielsx/unifi-doorbell-live-card) | **Dashboard/Plugin** (called **Lovelace** in some versions) |
 
 For each repository:
 
@@ -60,7 +60,7 @@ For each repository:
 
 Then:
 
-1. Install **Browser Mod** from the default store (search for **Browser Mod**). If it is not listed, add [thomasloven/hass-browser_mod](https://github.com/thomasloven/hass-browser_mod) as an **Integration** repository the same way and install it.
+1. Install **Browser Mod** from the default store (search for **Browser Mod**). If it is not listed, add [https://github.com/thomasloven/hass-browser_mod](https://github.com/thomasloven/hass-browser_mod) as an **Integration** repository the same way and install it.
 2. Restart Home Assistant when prompted.
 3. Reload the browser after the restart.
 
